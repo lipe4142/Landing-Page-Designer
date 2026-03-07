@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rifa Premiada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --soft-pink: #ffb7c5;
+            --hot-pink: #ff69b4;
+            --deep-pink: #ff1493;
+            --bg-white: #fff5f7;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: var(--bg-white);
+            min-height: 100vh;
+            color: var(--hot-pink);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .grid-background {
+            position: fixed;
+            bottom: 0; left: 0; right: 0; height: 100%;
+            background-image: 
+                linear-gradient(transparent 0%, var(--soft-pink) 2%, transparent 3%),
+                linear-gradient(90deg, transparent 0%, var(--soft-pink) 2%, transparent 3%);
+            background-size: 60px 60px;
+            transform: rotateX(60deg) scale(2.5);
+            transform-origin: bottom;
+            animation: gridMove 3s linear infinite;
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 60px; }
+        }
+
+        .snake-container {
+            position: relative;
+            padding: 5px;
+            border-radius: 20px;
+            overflow: hidden;
+            z-index: 10;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+        }
+
+        .snake-container::before {
+            content: '';
+            position: absolute;
+            width: 200%; height: 200%;
+            background: conic-gradient(transparent, var(--soft-pink), var(--hot-pink), transparent 40%);
+            animation: rotateSnake 4s linear infinite;
+            top: -50%; left: -50%;
+        }
+
+        @keyframes rotateSnake {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .cyber-card {
+            background: rgba(255, 255, 255, 0.98);
+            position: relative;
+            padding: 30px;
+            border-radius: 15px;
+            z-index: 11;
+            text-align: center;
+        }
+
+        .number-slot {
+            height: 120px;
+            width: 100px;
+            overflow: hidden;
+            background: #fff;
+            border: 3px solid var(--soft-pink);
+            position: relative;
+            border-radius: 12px;
+            box-shadow: inset 0 0 15px rgba(255, 183, 197, 0.3);
+        }
+
+        .number-reel {
+            display: flex;
+            flex-direction: column;
+            will-change: transform;
+            transition: transform 10s cubic-bezier(0.1, 0, 0.05, 1);
+        }
+
+        .number-item {
+            height: 120px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--hot-pink);
+        }
+
+        .btn-neon {
+            background: white;
+            border: 3px solid var(--hot-pink);
+            color: var(--hot-pink);
+            padding: 15px;
+            box-shadow: 0 4px 0px var(--soft-pink);
+            border-radius: 10px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .btn-neon:hover:not(:disabled) {
+            background: var(--hot-pink);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .input-retro {
+            background: #fff;
+            border: 3px solid var(--soft-pink);
+            color: var(--hot-pink);
+            text-align: center;
+            padding: 8px;
+            width: 100%;
+            font-size: 10px;
+            border-radius: 8px;
+            font-family: 'Press Start 2P';
+        }
+
+        #victoryModal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 245, 247, 0.98);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .winner-text {
+            font-size: 3.5rem;
+            color: var(--deep-pink);
+            animation: bounce 0.5s infinite alternate;
+            text-shadow: 0 0 20px var(--soft-pink);
+        }
+
+        @keyframes bounce {
+            from { transform: scale(0.9); }
+            to { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <div class="grid-background"></div>
+
+    <div id="victoryModal">
+        <h2 class="text-2xl mb-6" style="color: var(--deep-pink);">✨ SORTEADO! ✨</h2>
+        <div id="winnerList"></div>
+        <button onclick="location.reload()" class="btn-neon mt-8 max-w-xs"> REINICIAR </button>
+    </div>
+
+    <div class="fixed bottom-5 right-5 z-[500]">
+        <button onclick="toggleAudio()" id="audioBtn" class="bg-white border-2 border-pink-200 p-3 text-[10px] rounded-xl shadow-lg">
+            🔈 SOM: OFF
+        </button>
+    </div>
+
+    <div class="snake-container">
+        <div class="cyber-card">
+            <header class="mb-8">
+                <h1 class="text-lg">💖 RIFA 💖</h1>
+            </header>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div>
+                    <label class="text-[7px] block mb-2">QTD NÚMEROS</label>
+                    <input type="number" id="qtdInput" value="1" class="input-retro">
+                </div>
+                <div>
+                    <label class="text-[7px] block mb-2">INTERVALO</label>
+                    <input type="number" id="maxInput" value="100" class="input-retro">
+                </div>
+            </div>
+
+            <button onclick="sortear()" id="btnSortear" class="btn-neon mb-8">✨ SORTEAR ✨</button>
+
+            <div>
+                <div id="statusUpdate" class="text-[8px] mb-4 text-pink-300">SISTEMA: PRONTO</div>
+                <div id="resultsContainer" class="flex justify-center gap-2">
+                    <div class="number-slot opacity-30"><div class="number-item">?</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx, isAudioOn = false, melodyInterval;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function toggleAudio() {
+            initAudio();
+            isAudioOn = !isAudioOn;
+            document.getElementById('audioBtn').innerText = isAudioOn ? "🔊 SOM: ON" : "🔈 SOM: OFF";
+            if (isAudioOn) startMelody(); else clearInterval(melodyInterval);
+        }
+
+        function startMelody() {
+            const playNote = (f, t) => {
+                const o = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(f, audioCtx.currentTime);
+                g.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t);
+                o.connect(g).connect(audioCtx.destination);
+                o.start(); o.stop(audioCtx.currentTime + t);
+            };
+            const sequence = [440, 554, 659, 880];
+            let i = 0;
+            melodyInterval = setInterval(() => {
+                if(isAudioOn) playNote(sequence[i % 4], 0.2);
+                i++;
+            }, 200);
+        }
+
+        function playSlotTick() {
+            if(!isAudioOn) return;
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.frequency.setValueAtTime(200 + Math.random() * 100, audioCtx.currentTime);
+            g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            o.connect(g).connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + 0.05);
+        }
+
+        async function sortear() {
+            initAudio();
+            const qtd = parseInt(document.getElementById('qtdInput').value);
+            const max = parseInt(document.getElementById('maxInput').value);
+            const container = document.getElementById('resultsContainer');
+            const btn = document.getElementById('btnSortear');
+
+            if(qtd > max) return;
+            btn.disabled = true;
+            container.innerHTML = '';
+            document.getElementById('statusUpdate').innerText = "SISTEMA: SORTEANDO...";
+
+            const sorteados = [];
+            while(sorteados.length < qtd) {
+                const n = Math.floor(Math.random() * max) + 1;
+                if(!sorteados.includes(n)) sorteados.push(n);
+            }
+
+            const reels = [];
+            sorteados.forEach((num, idx) => {
+                const slot = document.createElement('div');
+                slot.className = 'number-slot';
+                const reel = document.createElement('div');
+                reel.className = 'number-reel';
+                const total = 120 + (idx * 20);
+                for(let i=0; i<total; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'number-item';
+                    item.innerText = (i === total - 1) ? num.toString().padStart(2, '0') : Math.floor(Math.random() * max) + 1;
+                    reel.appendChild(item);
+                }
+                slot.appendChild(reel);
+                container.appendChild(slot);
+                reels.push({el: reel, total: total});
+            });
+
+            let startTime = Date.now();
+            const duration = 10000;
+
+            const tickLoop = () => {
+                let elapsed = Date.now() - startTime;
+                if(elapsed < duration) {
+                    playSlotTick();
+                    let nextTick = 50 + (Math.pow(elapsed/duration, 2) * 450);
+                    setTimeout(tickLoop, nextTick);
+                }
+            };
+            tickLoop();
+
+            requestAnimationFrame(() => {
+                reels.forEach(r => r.el.style.transform = `translateY(-${(r.total - 1) * 120}px)`);
+            });
+
+            setTimeout(() => {
+                btn.disabled = false;
+                const modalList = document.getElementById('winnerList');
+                modalList.innerHTML = '';
+                sorteados.forEach(n => {
+                    modalList.innerHTML += `<div class="winner-text">${n.toString().padStart(2, '0')}</div>`;
+                });
+                document.getElementById('victoryModal').style.display = 'flex';
+                document.getElementById('statusUpdate').innerText = "SISTEMA: PRONTO";
+            }, duration + 500);
+        }
+    </script>
+</body>
+</html>
