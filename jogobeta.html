@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Felipe Games — Simulador ilustrativo</title>
+    <title>MELHOR DO QUE JOGO DO BICHO</title>
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
     <style>
         /* --- RESET & GLOBAIS --- */
@@ -314,154 +314,407 @@
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes blink { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
         @keyframes fallDown { to { transform: translateY(110vh) rotate(720deg); } }
-     
-        /* Complementos: legibilidade, controles e acessibilidade. */
-        .demo-label { font-size: 11px; color: #fff; letter-spacing: .08em; margin: -6px 0 16px; }
-        .demo-status { min-height: 44px; margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #eee; }
-        .demo-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; justify-content:center; }
-        .demo-actions button { background:#231235; color:#fff; border:1px solid #705480; border-radius:8px; padding:10px 14px; cursor:pointer; font:inherit; font-size:12px; }
-        .demo-actions button:disabled { opacity:.55; cursor:not-allowed; }
-        .demo-help { color:#ddd; font-size:12px; line-height:1.6; text-align:left; margin:14px 0 0; }
-        .demo-history { margin-top:14px; text-align:left; }
-        .demo-history summary { cursor:pointer; font-size:13px; color:#fff; padding:8px 0; }
-        .demo-history ol { margin:6px 0 0; padding-left:22px; font-size:12px; color:#eee; line-height:1.7; }
-        .demo-history li { margin-bottom:5px; }
-        .demo-pay { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; }
-        .demo-pay th,.demo-pay td { padding:5px; text-align:center; border-bottom:1px solid #444; }
-        .hud-row { gap:8px; }
-        .balance-text { overflow-wrap:anywhere; text-align:right; }
-        button:focus-visible,input:focus-visible,summary:focus-visible { outline:3px solid #00ffaa; outline-offset:3px; }
-        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none!important; transition:none!important; } }
     </style>
 </head>
 <body>
-    <div class="machine-container" id="machine">
+
+    <button class="register-call-btn" onclick="openRegisterModal()">📝 CADASTRAR AGORA</button>
+
+    <div id="registerModal" class="modal-overlay">
+        <div class="modal-box">
+            <button class="btn-close-modal" onclick="closeRegisterModal()">×</button>
+            <div class="modal-title">CRIE SUA CONTA</div>
+            <form onsubmit="submitRegistration(event)">
+                <div class="form-group">
+                    <label>NOME COMPLETO</label>
+                    <input type="text" placeholder="Nome fictício" required>
+                </div>
+                <div class="form-group">
+                    <label>E-MAIL</label>
+                    <input type="email" placeholder="exemplo@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>CELULAR (WhatsApp)</label>
+                    <input type="tel" placeholder="(00) 00000-0000" required>
+                </div>
+                <button type="submit" class="btn-submit">FINALIZAR CADASTRO</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="winOverlay" onclick="closeOverlay()">
+        <div class="sunburst"></div>
+        <div id="winTitle" class="win-title">GRANDE GANHO</div>
+        <div id="winAmount" class="win-amount">150,00</div>
+        <div class="continue-msg">TOQUE PARA CONTINUAR</div>
+    </div>
+
+    <div class="machine-container beat-pulse" id="machine">
         <h1>⚡ FELIPE GAMES ⚡</h1>
-        <p class="demo-label">DEMONSTRAÇÃO • SEM DINHEIRO REAL</p>
+        
         <div class="hud-container">
             <div class="hud-row">
-                <span>Áudio</span>
-                <button id="musicToggle" type="button" aria-pressed="false">SOM: OFF 🔇</button>
+                <span>Trilha Sonora</span>
+                <button id="musicToggle" onclick="toggleMusic()">SOM: OFF 🔇</button>
             </div>
             <div class="hud-row">
-                <span>Saldo fictício</span>
-                <span id="balanceDisplay" class="balance-text">50 cr</span>
+                <span>SALDO FICTÍCIO</span>
+                <span id="balanceDisplay" class="balance-text">R$ 0,00</span>
             </div>
-            <div class="hud-row"><span>Rodadas da sessão</span><span id="roundDisplay">0 / 20</span></div>
-            <div class="hud-row"><span>Resultado líquido</span><span id="netDisplay">0 cr</span></div>
             <div class="hud-row" style="margin-top: 15px;">
-                <label for="betInput">Créditos por giro:</label>
-                <input type="number" id="betInput" value="5" min="1" max="50" step="1" inputmode="numeric">
+                <label>APOSTA:</label>
+                <input type="number" id="betInput" value="10" min="1">
             </div>
         </div>
-        <div class="reels-container" id="reelsContainer" aria-label="Três rolos">
+
+        <div class="reels-container">
             <div class="reel" id="reel1">🐯</div>
-            <div class="reel" id="reel2">🍊</div>
-            <div class="reel" id="reel3">💎</div>
+            <div class="reel" id="reel2">🐯</div>
+            <div class="reel" id="reel3">🐯</div>
         </div>
-        <button id="spinBtn" type="button">SIMULAR GIRO</button>
-        <p id="status" class="demo-status" role="status" aria-live="polite">Pronto para simular. Os créditos não têm valor monetário.</p>
-        <div class="demo-actions"><button id="resetBtn" type="button">Reiniciar sessão</button><button id="endBtn" type="button">Encerrar sessão</button></div>
-        <details class="demo-history"><summary>Histórico das rodadas</summary><ol id="historyList"></ol></details>
+
+        <button id="spinBtn" onclick="spin()">GIRAR AGORA!</button>
     </div>
 
     <div class="admin-panel">
-        <label for="probInput" style="color: #aaa; font-size: 11px; text-transform: uppercase;">🎛️ Painel de probabilidades da demo</label>
-        <div class="slider-container"><span>0%</span><input type="range" id="probInput" min="0" max="100" value="6"><span>100%</span></div>
-        <div style="margin-top:5px;color:white;font-size:14px;">Probabilidade: <span id="probDisplay" style="color:#ff00de;font-size:16px;">6</span>%</div>
-        <p class="demo-help">A régua define a chance de três símbolos iguais. Cada símbolo tem a mesma chance quando há uma combinação vencedora. Retorno médio teórico: <strong id="rtpDisplay">90%</strong>. Retorno observado: <strong id="observedDisplay">—</strong>.</p>
-        <details class="demo-history"><summary>Tabela de multiplicadores</summary><table class="demo-pay"><thead><tr><th>Combinação</th><th>Retorno bruto</th></tr></thead><tbody id="payRows"></tbody></table></details>
-        <p class="demo-help">Modelo fictício, não representa um jogo comercial. Não há depósitos, saques, cadastro ou prêmios reais. Limite de 20 giros por sessão.</p>
+        <label style="color: #aaa; font-size: 11px; text-transform: uppercase;">🎛️ Painel do Desenvolvedor (Cheat)</label>
+        <div class="slider-container">
+            <span>AZAR</span>
+            <input type="range" id="probInput" min="0" max="100" value="40" oninput="updateProb(this.value)">
+            <span>SORTE</span>
+        </div>
+        <div style="margin-top: 5px; color: white; font-size: 14px;">
+            Probabilidade: <span id="probDisplay" style="color: #ff00de; font-size: 16px;">40</span>%
+        </div>
     </div>
+
     <script>
-        "use strict";
-        const $ = id => document.getElementById(id);
-        const symbols = ["🍊", "🧧", "🧨", "💰", "💎", "🐯"];
-        const payTable = {"🍊":2,"🧧":3,"🧨":5,"💰":10,"💎":20,"🐯":50};
-        const initialBalance = 50, roundLimit = 20;
-        const averageMultiplier = symbols.reduce((sum,s)=>sum+payTable[s],0)/symbols.length;
-        const reels = [$("reel1"),$("reel2"),$("reel3")];
-        const fmt = n => n.toLocaleString("pt-BR",{maximumFractionDigits:1});
-        const credits = n => fmt(n)+" cr";
-        const signed = n => (n>0?"+":"")+credits(n);
-        const pick = () => symbols[Math.floor(Math.random()*symbols.length)];
-        let balance=initialBalance, rounds=0, wagered=0, returned=0, busy=false, ended=false, sound=false, audio=null;
-        function render(){
-            const p=Number($("probInput").value);
-            $("balanceDisplay").textContent=credits(balance);
-            $("netDisplay").textContent=signed(balance-initialBalance);
-            $("roundDisplay").textContent=rounds+" / "+roundLimit;
-            $("probDisplay").textContent=fmt(p);
-            $("rtpDisplay").textContent=fmt(p*averageMultiplier)+"%";
-            $("observedDisplay").textContent=wagered?fmt(100*returned/wagered)+"%":"—";
-            $("betInput").max=String(Math.max(1,Math.min(balance,100)));
-            const bet=Number($("betInput").value);
-            $("spinBtn").disabled=busy||ended||rounds>=roundLimit||!Number.isSafeInteger(bet)||bet<1||bet>Math.min(balance,100);
-            $("betInput").disabled=busy||ended;
-            $("probInput").disabled=busy||ended;
-            $("resetBtn").disabled=busy;
-            $("endBtn").disabled=busy||ended;
+        // --- FUNÇÕES DO CADASTRO ---
+        function openRegisterModal() {
+            document.getElementById('registerModal').style.display = 'flex';
         }
-        function status(message){$("status").textContent=message;}
-        function tone(){
-            if(!sound)return;
-            try{
-                const Audio=window.AudioContext||window.webkitAudioContext;
-                if(!Audio)return;
-                audio=audio||new Audio();
-                if(audio.state==="suspended")audio.resume().catch(()=>{});
-                const osc=audio.createOscillator(), gain=audio.createGain(), now=audio.currentTime;
-                osc.frequency.value=440;gain.gain.setValueAtTime(.02,now);
-                gain.gain.exponentialRampToValueAtTime(.001,now+.1);
-                osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.1);
-            }catch(_){}
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
         }
-        function finish(result,bet,p){
-            const won=result.every(s=>s===result[0]);
-            const payout=won?bet*payTable[result[0]]:0;
-            balance+=payout;rounds++;wagered+=bet;returned+=payout;busy=false;
-            reels.forEach((r,i)=>{r.classList.remove("spinning");r.textContent=result[i];});
-            $("reelsContainer").setAttribute("aria-label","Resultado: "+result.join(" "));
-            const net=payout-bet;
-            const li=document.createElement("li");
-            li.textContent=result.join(" ")+" • "+fmt(p)+"% • "+credits(bet)+" • líquido "+signed(net);
-            $("historyList").appendChild(li);
-            if(rounds>=roundLimit||balance===0)ended=true;
-            $("betInput").value=String(Math.max(1,Math.min(bet,balance,100)));
-            status("Retorno bruto: "+credits(payout)+". Resultado líquido: "+signed(net)+"."+(ended?" Sessão encerrada.":""));
-            render();
+
+        function submitRegistration(event) {
+            event.preventDefault(); // Não recarrega a página
+            if (registered) { closeRegisterModal(); return; }
+            registered = true;
+            event.target.reset();
+            
+            // Simulação de cadastro
+            alert("CADASTRO REALIZADO COM SUCESSO!\nAgora você pode testar o simulador. O saldo é fictício e não permite saques.");
+            closeRegisterModal();
+            
+            // ATENÇÃO: Adiciona R$ 50,00 ao saldo aqui
+            balance += 50; 
+            updateBalanceUI();
+            alert("BÔNUS DE BOAS-VINDAS: Você ganhou R$ 50,00 fictícios!");
         }
-        function spin(){
-            const bet=Number($("betInput").value),p=Number($("probInput").value);
-            if(busy||ended||rounds>=roundLimit||!Number.isSafeInteger(bet)||bet<1||bet>Math.min(balance,100))return;
-            busy=true;balance-=bet;render();status("Simulando resultado…");tone();
-            let result;
-            if(Math.random()*100<p){const s=pick();result=[s,s,s];}
-            else{do{result=[pick(),pick(),pick()];}while(result.every(s=>s===result[0]));}
-            if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish(result,bet,p);return;}
-            reels.forEach(r=>r.classList.add("spinning"));
-            setTimeout(()=>finish(result,bet,p),500);
+
+        // --- MOTOR DE ÁUDIO ---
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function prepareAudio() {
+            if (!AudioContextClass) return false;
+            try {
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+                return true;
+            } catch (_) { return false; }
         }
-        $("spinBtn").addEventListener("click",spin);
-        $("betInput").addEventListener("input",render);
-        $("probInput").addEventListener("input",render);
-        $("musicToggle").addEventListener("click",()=>{
-            sound=!sound;$("musicToggle").textContent=sound?"SOM: ON 🔊":"SOM: OFF 🔇";
-            $("musicToggle").setAttribute("aria-pressed",String(sound));if(sound)tone();
-        });
-        $("endBtn").addEventListener("click",()=>{if(!busy){ended=true;status("Sessão encerrada. Resultado líquido: "+signed(balance-initialBalance)+".");render();}});
-        $("resetBtn").addEventListener("click",()=>{
-            if(busy)return;balance=initialBalance;rounds=wagered=returned=0;ended=false;
-            $("betInput").value="5";$("probInput").value="6";$("historyList").replaceChildren();
-            reels.forEach((r,i)=>r.textContent=["🐯","🍊","💎"][i]);
-            $("reelsContainer").setAttribute("aria-label","Três rolos");
-            status("Sessão reiniciada com 50 créditos fictícios.");render();
-        });
-        symbols.forEach(s=>{
-            const tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td");
-            a.textContent=[s,s,s].join(" ");b.textContent=payTable[s]+"×";tr.append(a,b);$("payRows").appendChild(tr);
-        });
-        render();
+        let isMusicPlaying = false;
+        let step = 0;
+        let timerID;
+
+        const melodySequence = [
+            783.99, 783.99, 1046.50, 1318.51, 
+            1046.50, 783.99, 659.25, 523.25, 
+            587.33, 587.33, 783.99, 987.77, 
+            783.99, 587.33, 523.25, 659.25
+        ];
+
+        function playNote(freq, type, vol, dur) {
+            if (!audioCtx || !isMusicPlaying) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + dur);
+        }
+
+        function startMusicLoop() {
+            if(!isMusicPlaying) return;
+            const time = audioCtx.currentTime;
+            const note = melodySequence[step % 16];
+            
+            const currentVol = (step % 4 === 0) ? 0.08 : 0.05; 
+            playNote(note, 'triangle', currentVol, 0.1); 
+
+            if (step % 4 === 0) {
+                const oscBass = audioCtx.createOscillator();
+                const gainBass = audioCtx.createGain();
+                oscBass.connect(gainBass); gainBass.connect(audioCtx.destination);
+                const bassFreq = (step % 8 === 0) ? 130.81 : 98.00;
+                oscBass.type = 'square'; 
+                oscBass.frequency.setValueAtTime(bassFreq, time);
+                oscBass.frequency.exponentialRampToValueAtTime(bassFreq - 20, time + 0.2);
+                gainBass.gain.setValueAtTime(0.2, time);
+                gainBass.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+                oscBass.start(time); oscBass.stop(time + 0.2);
+            }
+
+            if (step % 2 === 0) {
+                 const bufferSize = audioCtx.sampleRate * 0.05;
+                 const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                 const data = buffer.getChannelData(0);
+                 for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                 const noise = audioCtx.createBufferSource();
+                 noise.buffer = buffer;
+                 const gainNoise = audioCtx.createGain();
+                 noise.connect(gainNoise); gainNoise.connect(audioCtx.destination);
+                 gainNoise.gain.value = (step % 4 === 2) ? 0.04 : 0.02;
+                 noise.start(time);
+            }
+
+            step++;
+            timerID = setTimeout(startMusicLoop, 110);
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('musicToggle');
+            if (!prepareAudio()) return;
+            
+            isMusicPlaying = !isMusicPlaying;
+            if(isMusicPlaying) {
+                btn.innerText = "SOM: ON 🔊";
+                btn.classList.add('on');
+                step = 0;
+                startMusicLoop();
+            } else {
+                btn.innerText = "SOM: OFF 🔇";
+                btn.classList.remove('on');
+                clearTimeout(timerID);
+                stopSpinLoopSound();
+            }
+        }
+
+        let spinSoundTimer;
+        function startSpinLoopSound() {
+            if (!audioCtx || !isMusicPlaying) return;
+            if(spinSoundTimer) clearInterval(spinSoundTimer);
+            spinSoundTimer = setInterval(() => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.05);
+            }, 90);
+        }
+
+        function stopSpinLoopSound() {
+            clearInterval(spinSoundTimer);
+        }
+
+        const symbols = ['🍊', '🧧', '🧨', '💰', '💎', '🐯'];
+        
+        const payTable = {
+            '🍊': { mult: 2,   tier: 'GANHO',            class: 'tier-ganho' },
+            '🧧': { mult: 3,   tier: 'GANHO',            class: 'tier-ganho' },
+            '🧨': { mult: 5,   tier: 'GRANDE<br>GANHO',  class: 'tier-grande' },
+            '💰': { mult: 10,  tier: 'SUPER<br>GANHO',   class: 'tier-super' },
+            '💎': { mult: 20,  tier: 'MEGA<br>GANHO',    class: 'tier-mega'  },
+            '🐯': { mult: 50,  tier: 'SUPER MEGA<br>GANHO', class: 'tier-super-mega' }
+        };
+
+        // --- ATENÇÃO: Saldo inicial zerado ---
+        let balance = 0;
+        let registered = false;
+        let isSpinning = false;
+        let winChance = 40;
+        const reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+        const overlay = document.getElementById('winOverlay');
+        const titleEl = document.getElementById('winTitle');
+        const amountEl = document.getElementById('winAmount');
+
+        let visualSpinInterval;
+
+        function updateProb(val) {
+            winChance = Math.max(0, Math.min(100, Number(val) || 0));
+            document.getElementById('probDisplay').innerText = winChance;
+        }
+
+        function spin() {
+            if (isSpinning || overlay.style.display === 'flex') return;
+            if (isMusicPlaying) prepareAudio();
+            const betInput = document.getElementById('betInput');
+            const bet = Number(betInput.value);
+            
+            if(bet > balance) { alert("Saldo Insuficiente! Cadastre-se para ganhar bônus."); return; }
+            if(!Number.isSafeInteger(bet) || bet <= 0) { alert("Aposta inválida"); return; }
+            
+            isSpinning = true;
+            betInput.disabled = true;
+            betInput.blur();
+
+            balance -= bet;
+            updateBalanceUI();
+            
+            document.getElementById('spinBtn').disabled = true;
+            startSpinLoopSound();
+
+            reels.forEach(r => {
+                r.classList.add('spinning');
+                r.innerText = '❓'; 
+            });
+
+            if(visualSpinInterval) clearInterval(visualSpinInterval);
+            visualSpinInterval = setInterval(() => {
+                reels.forEach(r => {
+                    if(r.classList.contains('spinning')) {
+                        const randomSym = symbols[Math.floor(Math.random() * symbols.length)];
+                        r.innerText = randomSym;
+                    }
+                });
+            }, 100);
+
+            playSound(100, 800, 0.5, 'sawtooth');
+
+            let result = [];
+            const isWin = Math.random() * 100 < winChance;
+
+            if(isWin) {
+                const s = symbols[Math.floor(Math.random() * symbols.length)];
+                result = [s, s, s];
+            } else {
+                result = [
+                    symbols[Math.floor(Math.random() * symbols.length)],
+                    symbols[Math.floor(Math.random() * symbols.length)],
+                    symbols[Math.floor(Math.random() * symbols.length)]
+                ];
+                if(result[0] == result[1] && result[1] == result[2]) {
+                    result[2] = symbols[(symbols.indexOf(result[2]) + 1) % symbols.length];
+                }
+            }
+
+            let delay = 600;
+            reels.forEach((reel, i) => {
+                setTimeout(() => {
+                    reel.classList.remove('spinning');
+                    reel.innerText = result[i];
+                    playNote(100, 'square', 0.2, 0.1);
+                    
+                    if(i === 2) {
+                        clearInterval(visualSpinInterval);
+                        stopSpinLoopSound();
+                        setTimeout(() => checkResult(result, bet), 300);
+                    }
+                }, delay);
+                delay += 600;
+            });
+        }
+
+        function playSound(fStart, fEnd, dur, type) {
+            if (!audioCtx || !isMusicPlaying) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = type;
+            const now = audioCtx.currentTime;
+            osc.frequency.setValueAtTime(fStart, now);
+            osc.frequency.linearRampToValueAtTime(fEnd, now + dur);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.linearRampToValueAtTime(0, now + dur);
+            osc.start(now); osc.stop(now + dur);
+        }
+
+        function checkResult(result, bet) {
+            isSpinning = false;
+            document.getElementById('betInput').disabled = false;
+            document.getElementById('spinBtn').disabled = false;
+            
+            if(result[0] === result[1] && result[1] === result[2]) {
+                const sym = result[0];
+                const info = payTable[sym];
+                const winAmount = bet * info.mult;
+                
+                balance += winAmount;
+                updateBalanceUI();
+                
+                showWinScreen(info.tier, winAmount, info.class);
+            }
+        }
+
+        function showWinScreen(text, amount, cssClass) {
+            titleEl.innerHTML = text; 
+            titleEl.className = "win-title " + cssClass;
+            amountEl.innerHTML = "";
+            overlay.style.display = 'flex';
+            animateValue(amountEl, 0, amount, 1500);
+            playWinSound();
+            spawnCoins(50);
+        }
+
+        function closeOverlay() {
+            overlay.style.display = 'none';
+        }
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const currentVal = Math.floor(progress * (end - start) + start);
+                obj.innerHTML = "R$ " + currentVal.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                if (progress < 1) window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function playWinSound() {
+            if (!audioCtx || !isMusicPlaying) return;
+            const now = audioCtx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00]; 
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sawtooth';
+                osc.frequency.value = freq;
+                osc.start(now + i*0.08); 
+                osc.stop(now + i*0.08 + 0.4);
+                gain.gain.setValueAtTime(0.1, now + i*0.08);
+                gain.gain.linearRampToValueAtTime(0, now + i*0.08 + 0.4);
+            });
+        }
+
+        function spawnCoins(amount) {
+            for(let i=0; i<amount; i++) {
+                const coin = document.createElement('div');
+                coin.classList.add('coin');
+                coin.innerText = "R$";
+                coin.style.left = Math.random() * 90 + "vw"; 
+                coin.style.top = -50 + "px";
+                coin.style.animationDuration = (Math.random() * 2 + 1.5) + "s";
+                document.body.appendChild(coin);
+                setTimeout(() => coin.remove(), 4000);
+            }
+        }
+
+        function updateBalanceUI() {
+            document.getElementById('balanceDisplay').innerText = "R$ " + balance.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        }
     </script>
 </body>
 </html>
