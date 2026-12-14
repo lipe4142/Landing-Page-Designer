@@ -34,12 +34,26 @@ jobs:
            m=re.search(re.escape(key)+r'url\((data:image/webp;base64,[^)]+)\)',s)
            assert m,name
            data=m[1]
-           im=Image.open(io.BytesIO(base64.b64decode(data)))
+           raw=base64.b64decode(data)
+           print(name,raw[:65],len(raw),raw.count(b'ANMF'))
            frames=[]
-           for i in range(im.n_frames):
-            im.seek(i)
-            frame=im.convert('RGB')
-            frames.append((frame.tobytes(),im.info.get('duration',65)))
+           try:
+            im=Image.open(io.BytesIO(raw))
+            for i in range(im.n_frames):
+             im.seek(i)
+             frame=im.convert('RGB')
+             frames.append((frame.tobytes(),im.info.get('duration',65)))
+           except OSError:
+            frames=[]
+            pos=raw.index(b'ANMF')
+            while pos>0:
+             size=int.from_bytes(raw[pos+4:pos+8],'little')
+             chunk=raw[pos+24:pos+8+size]
+             duration=int.from_bytes(raw[pos+20:pos+23],'little')
+             im=Image.open(io.BytesIO(b'RIFF'+(len(chunk)+4).to_bytes(4,'little')+b'WEBP'+chunk))
+             frames.append((im.convert("RGB").tobytes(),duration or 60))
+             pos=raw.find(b'ANMF',pos+8+size)
+            assert len(set(len(x) for x,_ in frames))==1
            print('Clip',name,im.size,len(frames),sum(t for _,t in frames))
            assert len(frames)>1
            out='/tmp/'+name+'.mp4'
