@@ -1,0 +1,27 @@
+name: Aplicar tema do jogobeta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/jogobeta-theme-once.yml']
+permissions:
+  contents: write
+jobs:
+  theme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test "$(git hash-object jogobeta.html)" = "77779c6e7541ec8ba54c8b0014f19bd62a719f3b"
+          test -s "Musica Tema do Fortune Rabbit.mp3"
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("jogobeta.html")
+          html = page.read_bytes().decode()
+          for old,new in [["<audio id=\"track\" loop preload=\"none\">","<audio id=\"track\" loop preload=\"none\" src=\"Musica Tema do Fortune Rabbit.mp3\">"],["const originalAudio=track.outerHTML;","const originalAudio=track.outerHTML;\n        const defaultTrack=track.getAttribute(\"src\");"],["(track.src?\"Música incorporada\":\"Melodia padrão\")","(defaultTrack.startsWith(\"data:\")?\"Música incorporada\":\"Tema do Fortune Rabbit\")"],["$(\"defaultSong\").hidden=!track.src;","$(\"defaultSong\").hidden=!selectedFile;"],["else track.removeAttribute(\"src\");","else track.src=defaultTrack;"],["Usar melodia padrão","Voltar à música padrão"]]:
+              assert html.count(old)==1
+              html = html.replace(old,new)
+          page.write_bytes(html.encode())
+          PY
+          git add jogobeta.html
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Usar o tema Fortune Rabbit como música padrão do jogobeta"
+          git push origin HEAD:main
