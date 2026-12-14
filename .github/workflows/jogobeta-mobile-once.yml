@@ -1,0 +1,26 @@
+name: Jogobeta mobile
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/jogobeta-mobile-once.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import re,base64
+          s=open("jogobeta.html").read().splitlines()[1926]
+          print(re.sub('data:[^)]{100,}', '...', s)[:1700])
+          for key,x in re.findall(r'--([\w-]+):url\(["\']?data:[^,]+,([a-zA-Z0-9+/=]+)',s):
+           d=base64.b64decode(x)
+           print(key,len(d),d[:20],d.count(b'ANMF'))
+          PY
+          google-chrome --version
+          node -v
