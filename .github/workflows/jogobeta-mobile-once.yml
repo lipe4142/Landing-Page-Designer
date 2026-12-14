@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/jogobeta-mobile-once.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   mobile:
     runs-on: ubuntu-latest
@@ -12,15 +12,149 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - run: |
+          test "$(git hash-object jogobeta.html)" = "ca83c3b621cc2f04be422526cfe39ab8fc676170"
+          python3 -m venv /tmp/jogoenv
+          source /tmp/jogoenv/bin/activate
+          pip -q install Pillow imageio-ffmpeg
+          npm install --prefix /tmp/mobilecheck --ignore-scripts playwright-core
           python3 - <<'PY'
-          import re,base64
-          s=open("jogobeta.html").read().splitlines()[1926]
-          print(re.sub('data:[^)]{100,}', '...', s)[:1700])
-          for key,x in re.findall(r'--([\w-]+):url\(["\']?data:[^,]+,([a-zA-Z0-9+/=]+)',s):
-           d=base64.b64decode(x)
-           print(key,len(d),d[:20],d.count(b'ANMF'))
+          import re,base64,io,subprocess,pathlib, imageio_ffmpeg
+          from PIL import Image
+          p=pathlib.Path("jogobeta.html")
+          s=p.read_bytes().decode()
+          def sub(a,b):
+           global s
+           assert s.count(a)==1,a[:50]
+           s=s.replace(a,b)
+          assets=''
+          for name in ['actor','big','mega','super','bonus']:
+           key={'actor':'.game .actor{background-image:','bonus':'--bonus:'}.get(name,'#scene.'+name+'{background-image:')
+           m=re.search(re.escape(key)+r'url\((data:image/webp;base64,[^)]+)\)',s)
+           assert m,name
+           data=m[1]
+           im=Image.open(io.BytesIO(base64.b64decode(data)))
+           frames=[]
+           for i in range(im.n_frames):
+            im.seek(i)
+            frame=im.convert('RGB')
+            frames.append((frame.tobytes(),im.info.get('duration',65)))
+           print('Clip',name,im.size,len(frames),sum(t for _,t in frames))
+           assert len(frames)>1
+           out='/tmp/'+name+'.mp4'
+           proc=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','%dx%d'%im.size,'-r','30','-i','-','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-pix_fmt','yuv420p','-c:v','libx264','-preset','veryfast','-crf','19','-movflags','+faststart',out],stdin=subprocess.PIPE)
+           elapsed=written=0
+           for frame,t in frames:
+            elapsed+=t
+            while written<round(elapsed*.03):
+             proc.stdin.write(frame)
+             written+=1
+           proc.stdin.close()
+           assert proc.wait()==0
+           video='data:video/mp4;base64,'+base64.b64encode(pathlib.Path(out).read_bytes()).decode()
+           for kind,src in [('clip',video),('webp',data)]:
+            assets+=f'<script type="text/plain" id="{kind}-{name}">\n{src}\n</script>\n'
+           sub(m[0],key+('var(--still)' if name=='actor' else 'none'))
+          sub('<body>','<body>\n'+assets)
+          sub('@media (prefers-reduced-motion: reduce) {\n            *,\n            *::before,\n            *::after {','@media all {\n            .low-motion *,\n            .low-motion *::before,\n            .low-motion *::after {')
+          sub('@media(prefers-reduced-motion:reduce){.actor{background:var(--still) center/cover}#rain{display:none}}','.low-motion #rain{display:none}')
+          sub('@media(prefers-reduced-motion:reduce){.game .actor{background-image:var(--still)!important}}','''.actor,.showcase,#bonus{pointer-events:none}
+          :is(.actor,.showcase,#bonus)>:is(video,img){display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+          #bonus>:is(video,img){height:auto;margin-top:4.4cqw}
+          #motionToggle{display:block;margin:10px auto;min-height:44px}''')
+          sub('<audio id="track"','<button id="motionToggle" class="register-btn">Animações</button>\n<audio id="track"')
+          sub('''const reducedMotion = window.matchMedia(
+                      "(prefers-reduced-motion: reduce)"
+                  );''','''const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
+                  const reducedMotion = {matches:systemMotion.matches};
+                  const motionToggle = $("motionToggle");
+                  let motionChoice;
+                  try { motionChoice = localStorage.getItem("jogobeta.motion"); } catch {}
+                  function stopClip(host){
+                      host.querySelector("video")?.pause();
+                      host.replaceChildren();
+                  }
+                  function playClip(host,name){
+                      stopClip(host);
+                      if(reducedMotion.matches || document.hidden) return;
+                      const video=document.createElement("video");
+                      video.muted=true;
+                      video.defaultMuted=true;
+                      video.playsInline=true;
+                      video.loop=true;
+                      video.setAttribute("webkit-playsinline","");
+                      video.setAttribute("disablepictureinpicture","");
+                      host.append(video);
+                      function fallback(){
+                          if(video.parentNode!==host)return;
+                          const img=new Image();
+                          img.alt="";
+                          img.src=$("webp-"+name).textContent.trim();
+                          host.replaceChildren(img);
+                      }
+                      video.onerror=fallback;
+                      video.src=$("clip-"+name).textContent.trim();
+                      video.play().catch(fallback);
+                  }
+                  function syncActor(){
+                      const host=document.querySelector(".game .actor");
+                      if(document.hidden || !$("intro").hidden || reducedMotion.matches)stopClip(host);
+                      else playClip(host,"actor");
+                  }
+                  function applyMotion(){
+                      reducedMotion.matches=motionChoice==null?systemMotion.matches:motionChoice==="off";
+                      document.documentElement.classList.toggle("low-motion",reducedMotion.matches);
+                      motionToggle.textContent=reducedMotion.matches?"Ativar animações":"Reduzir animações";
+                      syncActor();
+                  }
+                  motionToggle.onclick=()=>{
+                      motionChoice=reducedMotion.matches?"on":"off";
+                      try { localStorage.setItem("jogobeta.motion",motionChoice); } catch {}
+                      applyMotion();
+                  };
+                  systemMotion.addEventListener?.("change",applyMotion);
+                  document.addEventListener("visibilitychange",syncActor);
+                  applyMotion();''')
+          sub('intro.hidden=true;', 'intro.hidden=true;syncActor();')
+          sub('intro.hidden=false;', 'intro.hidden=false;syncActor();')
+          sub('$("bonus").hidden=false;', '$("bonus").hidden=false;playClip($("bonus"),"bonus");')
+          s=s.replace('$("bonus").hidden=true;', '$("bonus").hidden=true;stopClip($("bonus"));')
+          sub('className="showcase "+tiers[phase];','className="showcase "+tiers[phase];playClip($("scene"),tiers[phase]);')
+          sub('cancelAnimationFrame(countFrame);','cancelAnimationFrame(countFrame);stopClip($("scene"));')
+          p.write_bytes(s.encode())
           PY
-          google-chrome --version
-          node -v
+          cat >/tmp/mobilecheck/test.cjs <<'JS'
+          const {chromium}=require('playwright-core');
+          (async()=>{
+           const b=await chromium.launch({channel:"chrome"});
+           try{
+           const t=await b.newPage({viewport:{width:428,height:926},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+           t.on('pageerror',e=>console.log('pageerror',e.message.slice(0,120)));
+           t.setDefaultTimeout(5000);
+           await t.goto('file://'+process.cwd()+'/jogobeta.html');
+           await t.tap('#intro');
+           console.log('intro tapped');
+           await t.tap('#home');
+           await t.tap('#motionToggle');
+           await t.tap('[data-close="lobby"]');
+           await t.waitForFunction(()=>document.querySelector('.actor video')?.currentTime>0.1);
+           console.log('actor playing');
+           await t.tap('#spinBtn');
+           await t.waitForFunction(()=>document.querySelector('.strip').getAnimations().length>0);
+           console.log('reels playing');
+           await t.reload();
+           await t.tap('#intro');
+           await t.waitForFunction(()=>document.querySelector('.actor video')?.currentTime>0.1);
+           await t.evaluate(()=>showWinScreen({mult:50,symbol:SYMBOLS[0],tier:'test'},50,1));
+           for(const name of ['big','mega','super']){
+           await t.waitForFunction(n=>document.querySelector('#scene.'+n+' video')?.currentTime>0.05,name);
+           console.log(name,'playing');
+           }
+           }finally{await b.close()}
+          })().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)})
+          JS
+          node /tmp/mobilecheck/test.cjs
+          git add jogobeta.html
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Reproduzir animações do jogobeta inline no celular e permitir ajuste de movimento"
+          git push origin HEAD:main
