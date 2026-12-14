@@ -1,0 +1,211 @@
+name: Jogobeta mobile
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/jogobeta-icons-once.yml']
+permissions:
+  contents: write
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - run: |
+          test "$(git hash-object jogobeta.html)" = "e2bc4e5849097e4be9cc2fb5b68493f818d59dc1"
+          npm install --prefix /tmp/mobilecheck --ignore-scripts playwright-core pixi.js@7.4.3
+          python3 - <<'PY'
+          import pathlib,base64,re
+          P=pathlib.Path
+          p=P('jogobeta.html')
+          s=p.read_bytes().decode()
+          def sub(a,b):
+           global s
+           assert s.count(a)==1,a[:70]
+           s=s.replace(a,b)
+          for i,name in enumerate(["cenoura","envelope","foguete","bolsa","moeda","coelho","esmeralda","estrela"]):
+           data=base64.b64encode(P("jogobeta/icons/"+name+".webp").read_bytes()).decode()
+           css="--s%d:url(data:image/webp;base64,%s);"%(i,data)
+           if i<7:
+            s,n=re.subn(r'--s%d:url\([^)]+\);'%i,css,s)
+            assert n==1
+           else:
+            sub('</style>',':root{'+css+'}\n</style>')
+          sub('</style>',""".column .cell:not(.cash){background:radial-gradient(ellipse at 50% 40%,#392872,#20194f 78%);box-shadow:inset 0 -1px #a190ff24}
+          .column .cell.lit:not(.cash){background:radial-gradient(ellipse,#ffd060 0%,#9d4e18 47%,#391842 85%);box-shadow:inset 0 0 1.3cqw #ffcf58}
+          .column .cell[data-s]:before{inset:4.5% 0;background-size:contain;mask:none;filter:drop-shadow(0 .65cqw .5cqw #0e0829b0)}
+          .column .cell.lit:before{animation:prizePop .67s both}
+          @keyframes prizePop{35%{transform:scale(1.11) rotate(-5deg);filter:brightness(1.22) drop-shadow(0 0 1cqw gold)}70%{transform:scale(.97) rotate(3deg)}}
+          .cell.lit:not(.cash):after{content:"";position:absolute;inset:4.5% 0;background:linear-gradient(115deg,transparent 40%,#fff9ceca 50%,transparent 60%) 100% 0/300% 100% no-repeat;-webkit-mask:var(--pic) center/contain no-repeat;mask:var(--pic) center/contain no-repeat;animation:glint .64s .05s both}
+          @keyframes glint{from{background-position:100% 0}to{background-position:0 0}}
+          .column .cell.gpuPrize:before{opacity:0}
+          #sparkles{position:absolute;left:0;top:19.444444%;width:100%;height:auto;pointer-events:none;z-index:5}
+          #sparkles[hidden]{display:none}
+          #pathFx{opacity:.72;stroke-width:3}
+          .miniIcon{display:inline-block;width:36px;height:36px;vertical-align:middle;background:center/contain no-repeat;margin-right:5px}
+          #token{mask:none}
+          .low-motion .cell.lit:after{display:none}\n</style>""")
+          pixi=P('/tmp/mobilecheck/node_modules/pixi.js')
+          lib=(pixi/'dist/pixi.min.js').read_text().split('//# sourceMappingURL')[0]
+          license=next(pixi.glob("LICENSE*")).read_text()
+          sub('<body>',"""<body>\n<script>/*\n"""+license+"\n*/\n"+lib+"\n</script>")
+          sub('function tile(k){','''const iconNames=["Cenoura","Envelope","Foguete","Bolsa de moedas","Moeda","Coelho","Esmeralda"];
+                  function iconFor(symbol){
+                      const n=SYMBOLS.indexOf(symbol);
+                      const el=document.createElement("span");
+                      el.className="miniIcon";
+                      el.setAttribute("role","img");
+                      el.setAttribute("aria-label",iconNames[n]);
+                      el.style.backgroundImage="var(--s"+n+")";
+                      return el;
+                  }
+                  let renderer, textures, frameId, activeStage;
+                  function stopSparkles(){
+                      cancelAnimationFrame(frameId);
+                      if(renderer) renderer.view.hidden=true;
+                      if(activeStage) activeStage.destroy({children:true});
+                      activeStage=null;
+                      document.querySelectorAll(".gpuPrize").forEach(el=>el.classList.remove("gpuPrize"));
+                  }
+                  async function prepareSparkles(){
+                      if(!window.PIXI || renderer || reducedMotion.matches)return;
+                      try{
+                          const root=getComputedStyle(document.documentElement);
+                          const images=await Promise.all([...iconNames,"star"].map(async(_,i)=>{
+                              const image=new Image();
+                              image.src=root.getPropertyValue("--s"+i).trim().slice(4,-1).replaceAll('"',"").replaceAll("'","");
+                              await image.decode();
+                              return PIXI.Texture.from(image);
+                          }));
+                          if(renderer)return;
+                          renderer=new PIXI.Renderer({width:500,height:500,resolution:Math.min(devicePixelRatio,2),backgroundAlpha:0,antialias:true});
+                          renderer.view.id="sparkles";
+                          renderer.view.hidden=true;
+                          renderer.view.setAttribute("aria-hidden","true");
+                          renderer.view.addEventListener("webglcontextlost",stopSparkles);
+                          $("reelsFrame").append(renderer.view);
+                          textures=images;
+                      }catch{stopSparkles()}
+                  }
+                  function celebrate(){
+                      if(!textures || reducedMotion.matches || renderer.gl.isContextLost())return;
+                      try{
+                          stopSparkles();
+                          const stage=activeStage=new PIXI.Container();
+                          const box=$("reelsFrame").getBoundingClientRect(), scale=500/box.width;
+                          const prizes=Array.from(document.querySelectorAll(".cell.lit"),(cell,i)=>{
+                              const b=cell.getBoundingClientRect();
+                              const x=(b.left+b.width/2-box.left)*scale,y=(b.top+b.height/2-box.top)*scale-210;
+                              const sprite=new PIXI.Sprite(textures[Number(cell.dataset.s)]);
+                              sprite.anchor.set(.5);
+                              sprite.position.set(x,y);
+                              stage.addChild(sprite);
+                              const sheen=new PIXI.Filter(undefined,`
+                                  varying vec2 vTextureCoord;
+                                  uniform sampler2D uSampler;
+                                  uniform vec4 inputSize;
+                                  uniform vec4 outputFrame;
+                                  uniform float progress;
+                                  void main(){
+                                      vec4 col=texture2D(uSampler,vTextureCoord);
+                                      vec2 uv=vTextureCoord*inputSize.xy/outputFrame.zw;
+                                      float light=1.0-smoothstep(0.0,0.17,abs(uv.x+uv.y*0.35-progress));
+                                      gl_FragColor=vec4(mix(col.rgb,vec3(1.,.95,.72)*col.a,light*.65),col.a);
+                                  }`,{progress:-1});
+                              sprite.filters=[sheen];
+                              cell.classList.add("gpuPrize");
+                              const stars=Array.from({length:9},(_,j)=>{
+                                  const star=new PIXI.Sprite(textures[7]);
+                                  star.anchor.set(.5);
+                                  stage.addChild(star);
+                                  return {star,a:j*Math.PI*2/9+i*.7,r:50+Math.random()*37};
+                              });
+                              return {sprite,x,y,stars,size:b.height*scale*.91};
+                          });
+                          const start=performance.now();
+                          function draw(now){
+                              const t=(now-start)/830;
+                              if(t>=1 || reducedMotion.matches || document.hidden)return stopSparkles();
+                              try{
+                                  prizes.forEach(({sprite,x,y,stars,size},i)=>{
+                                      const u=Math.max(0,(t-.065*i)/(1-.065*i));
+                                      const pulse=Math.sin(Math.PI*u);
+                                      sprite.width=sprite.height=size*(1+.16*pulse+.04*Math.sin(4*Math.PI*u)*pulse);
+                                      sprite.filters[0].uniforms.progress=u*2.1-.25;
+                                      sprite.rotation=.11*Math.sin(2*Math.PI*u);
+                                      for(const {star,a,r} of stars){
+                                          const distance=27+r*(1-(1-u)**2);
+                                          star.position.set(x+Math.cos(a)*distance,y+Math.sin(a)*distance+22*u*u);
+                                          star.width=star.height=15*pulse;
+                                          star.alpha=pulse;
+                                          star.rotation=a+u*4;
+                                      }
+                                  });
+                                  renderer.render(stage);
+                                  renderer.view.hidden=false;
+                                  frameId=requestAnimationFrame(draw);
+                              }catch{stopSparkles()}
+                          }
+                          draw(start);
+                      }catch{stopSparkles()}
+                  }
+                  function tile(k){''')
+          sub('node.dataset.s=k;', 'node.dataset.s=k;node.setAttribute("aria-label",iconNames[k]);')
+          sub('function clearLine(){','function clearLine(){ stopSparkles();')
+          sub('intro.hidden=true;syncActor();','intro.hidden=true;syncActor();prepareSparkles();')
+          sub('applyMotion();\n        };','applyMotion();prepareSparkles();\n        };')
+          sub('strip.replaceChildren(...final);\n                playNote','''strip.replaceChildren(...final);
+                          if(!reducedMotion.matches)final.forEach((cell,j)=>cell.animate([
+                              {transform:"scale(1.06,.89)"},{transform:"scale(.98,1.05)",offset:.46},{transform:"scale(1)"}
+                          ],{duration:fast?125:210,delay:j*12,easing:"ease-out"}));
+                          playNote''')
+          sub('blur(3px)\',offset:.16','blur(2.4px)\',offset:.16')
+          sub('blur(3px)\',offset:.68','blur(2.4px)\',offset:.68')
+          sub('$("pathFx").append(path);','$("pathFx").append(path);celebrate();')
+          sub('''symbols.textContent =
+                              item.symbol;''','symbols.append(iconFor(item.symbol));')
+          sub('symbols.textContent = item.result[0]+" "+(item.payout/item.bet)+"×";','symbols.append(iconFor(item.result[0]),(item.payout/item.bet)+"×");')
+          p.write_bytes(s.encode())
+          PY
+          cat >/tmp/mobilecheck/test.cjs <<'JS'
+          const {chromium}=require('playwright-core');
+          (async()=>{
+           const b=await chromium.launch({channel:"chrome",args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+           try{
+           const t=await b.newPage({viewport:{width:428,height:926},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+           t.on('pageerror',e=>console.log('pageerror',e.message.slice(0,120)));
+           t.setDefaultTimeout(5000);
+           await t.goto('file://'+process.cwd()+'/jogobeta.html');
+           await t.tap('#intro');
+           console.log('intro tapped');
+           await t.tap('#home');
+           await t.tap('#motionToggle');
+           await t.tap('[data-close="lobby"]');
+           await t.waitForFunction(()=>document.querySelector('.actor video')?.currentTime>0.1);
+           console.log('actor playing');
+           await t.waitForFunction(()=>!!document.querySelector('#sparkles'));
+           await t.evaluate(async()=>{for(let i=0;i<8;i++){let im=textures[i].baseTexture.resource.source;if(im.naturalWidth!==512)throw Error('bad texture')}});
+           console.log('8 textures ready');
+           await t.tap('#spinBtn');
+           await t.waitForFunction(()=>document.querySelector('.strip').getAnimations().length>0);
+           console.log('reels playing');
+           await t.waitForFunction(()=>document.querySelectorAll('.gpuPrize').length===3 && !document.querySelector('#sparkles').hidden);
+           console.log('GPU OK');
+           await t.waitForFunction(()=>document.querySelector('#sparkles').hidden);
+           await t.reload();
+           await t.tap('#intro');
+           await t.waitForFunction(()=>document.querySelector('.actor video')?.currentTime>0.1);
+           await t.evaluate(()=>showWinScreen({mult:50,symbol:SYMBOLS[0],tier:'test'},50,1));
+           for(const name of ['big','mega','super']){
+           await t.waitForFunction(n=>document.querySelector('#scene.'+n+' video')?.currentTime>0.05,name);
+           console.log(name,'playing');
+           }
+           }finally{await b.close()}
+          })().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)})
+          JS
+          node /tmp/mobilecheck/test.cjs
+          git add jogobeta.html
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Aplicar ícones 3D, brilho, impacto e partículas PixiJS ao jogobeta"
+          git push origin HEAD:main
