@@ -34,7 +34,7 @@ jobs:
            m=re.search(re.escape(key)+r'url\((data:image/webp;base64,[^)]+)\)',s)
            assert m,name
            data=m[1]
-           raw=base64.b64decode(data)
+           raw=base64.b64decode(data.split(',')[1])
            print(name,raw[:65],len(raw),raw.count(b'ANMF'))
            frames=[]
            try:
