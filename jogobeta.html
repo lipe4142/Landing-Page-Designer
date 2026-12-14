@@ -2,719 +2,2696 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MELHOR DO QUE JOGO DO BICHO</title>
-    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0c0918">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>Felipe Games — Simulador</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
+
     <style>
-        /* --- RESET & GLOBAIS --- */
+        :root {
+            --background: #0c0918;
+            --surface: #19132b;
+            --surface-light: #251c3b;
+            --purple: #9456ff;
+            --purple-light: #bc96ff;
+            --gold: #ffce55;
+            --green: #4ae8ae;
+            --white: #ffffff;
+            --muted: #b5accb;
+            --border: rgba(255,255,255,.09);
+            --danger: #ff8398;
+            --radius: 24px;
+        }
+
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            color-scheme: dark;
+            scroll-behavior: smooth;
+        }
+
         body {
-            background-color: #050510;
-            background-image: radial-gradient(circle at center, #1a0b00, #000);
-            font-family: 'Verdana', sans-serif;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+            background: var(--background);
+            color: var(--white);
+            font-family: 'Outfit', sans-serif;
             min-height: 100vh;
-            margin: 0;
-            color: white;
-            user-select: none;
+            min-height: 100dvh;
             overflow-x: hidden;
-            padding: 20px 10px;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* --- ANIMAÇÕES GLOBAIS --- */
-        @keyframes pulseBeat {
-            0% { box-shadow: 0 0 10px #ff0055; border-color: #ff0055; }
-            50% { box-shadow: 0 0 30px #ff00de; border-color: #ff00de; }
-            100% { box-shadow: 0 0 10px #ff0055; border-color: #ff0055; }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(ellipse at 50% 15%, #32145d 0%, transparent 52%),
+                radial-gradient(ellipse at 100% 65%, #1d103a 0%, transparent 45%),
+                #0c0918;
+            pointer-events: none;
         }
 
-        .beat-pulse {
-            animation: pulseBeat 0.42s infinite;
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image:
+                radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: .35;
+            pointer-events: none;
         }
 
-        /* --- BOTÃO DE CADASTRO --- */
-        .register-call-btn {
-            background: linear-gradient(45deg, #00ffaa, #00aaff);
-            color: #000;
-            font-family: 'Russo One', sans-serif;
-            font-size: 18px;
-            padding: 12px 30px;
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            appearance: none;
             border: none;
-            border-radius: 50px;
             cursor: pointer;
-            margin-bottom: 20px;
-            box-shadow: 0 0 20px rgba(0, 255, 170, 0.6);
-            text-transform: uppercase;
-            animation: bounce 2s infinite;
-            z-index: 20;
+            user-select: none;
+            touch-action: manipulation;
+            transition:
+                transform .18s ease,
+                background .18s ease,
+                opacity .18s ease,
+                box-shadow .18s ease;
         }
 
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
-            40% {transform: translateY(-10px);}
-            60% {transform: translateY(-5px);}
+        button:active:not(:disabled) {
+            transform: scale(.96);
         }
 
-        /* --- CONTAINER DA MÁQUINA --- */
-        .machine-container {
-            background: linear-gradient(180deg, #2b003b, #12001f);
-            padding: 20px;
-            border-radius: 20px;
-            border: 3px solid #ff0055;
-            text-align: center;
+        button:disabled {
+            cursor: not-allowed;
+            opacity: .5;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid var(--purple-light);
+            outline-offset: 4px;
+        }
+
+        svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .app {
             width: 100%;
-            max-width: 450px;
-            position: relative;
-            z-index: 10;
-            margin-bottom: 20px;
+            max-width: 480px;
+            margin: 0 auto;
+            padding:
+                max(18px, env(safe-area-inset-top))
+                18px
+                max(28px, env(safe-area-inset-bottom));
         }
 
-        h1 {
-            font-family: 'Russo One', sans-serif;
-            margin: 0 0 15px 0;
-            text-transform: uppercase;
-            background: linear-gradient(to right, #ff0055, #ffcc00); 
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-size: clamp(24px, 6vw, 32px);
-            letter-spacing: 1px;
-            text-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+        /* CABEÇALHO */
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
         }
 
-        /* --- HUD (Painel de Info) --- */
-        .hud-container {
-            background: rgba(0,0,0,0.6);
-            border: 1px solid #444;
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 15px;
-            backdrop-filter: blur(5px);
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .hud-row { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            margin-bottom: 8px; 
-            font-weight: bold; 
-            font-size: 12px; 
-            text-transform: uppercase; 
-            color: #aaa; 
-        }
-        
-        .balance-text { 
-            color: #00ffaa; 
-            font-size: 20px; 
-            text-shadow: 0 0 10px rgba(0,255,170,0.5); 
-            font-family: 'Courier New', monospace; 
-        }
-
-        input[type="number"] {
-            background: #111; border: 1px solid #555; color: #fff; font-size: 18px; 
-            width: 80px; padding: 8px; text-align: center; border-radius: 5px; font-weight: bold;
-        }
-
-        /* --- ROLOS (Reels) --- */
-        .reels-container {
-            display: flex; 
-            justify-content: space-between; 
-            gap: 2%;
-            background-color: #000; 
-            padding: 10px; 
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, #b67bff, #6b2ee4);
+            border: 1px solid rgba(255,255,255,.24);
             border-radius: 15px;
-            margin-bottom: 20px; 
-            border: 2px solid #333;
-            box-shadow: inset 0 0 20px #000;
+            box-shadow:
+                inset 0 2px 2px rgba(255,255,255,.2),
+                0 6px 20px rgba(121,52,245,.3);
+        }
+
+        .brand-icon svg {
+            width: 27px;
+            height: 27px;
+            color: white;
+            fill: white;
+            stroke: none;
+        }
+
+        .brand-name {
+            font-family: 'Russo One', sans-serif;
+            font-size: 19px;
+            line-height: 1;
+            letter-spacing: -.5px;
+        }
+
+        .brand-name span {
+            color: var(--purple-light);
+        }
+
+        .brand-description {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 15px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid var(--border);
+            color: #e1d9f7;
+            display: grid;
+            place-items: center;
+        }
+
+        .icon-btn.active {
+            background: rgba(148,86,255,.2);
+            color: #ceaaff;
+            border-color: rgba(172,117,255,.5);
+        }
+
+        /* SALDO */
+
+        .wallet {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(115deg, #251943, #19132e);
+            border: 1px solid rgba(180,139,255,.2);
+            border-radius: 21px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .wallet::before {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, #8c4bfa26, transparent 70%);
+            right: -20px;
+            top: -60px;
+            pointer-events: none;
+        }
+
+        .wallet-content {
+            min-width: 0;
+        }
+
+        .wallet-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+
+        .wallet-label svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .balance {
+            font-size: clamp(23px, 7vw, 31px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+            line-height: 1.15;
+        }
+
+        .register-btn {
+            position: relative;
+            background: #a974ff;
+            color: #180c2e;
+            min-height: 46px;
+            padding: 0 15px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .register-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2.4;
+        }
+
+        .demo-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            background: rgba(74,232,174,.1);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .demo-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* MÁQUINA */
+
+        .machine {
+            position: relative;
+            border-radius: 30px;
+            background:
+                linear-gradient(160deg, #6635ad, #341866 48%, #241141);
+            border: 1px solid #9e69ed;
+            box-shadow:
+                inset 0 2px 1px rgba(255,255,255,.18),
+                inset 0 -6px 0 rgba(0,0,0,.18),
+                0 18px 40px rgba(0,0,0,.27);
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .machine::before {
+            content: "";
+            position: absolute;
+            width: 150%;
+            aspect-ratio: 1;
+            left: -25%;
+            top: -42%;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(255,255,255,.045) 0deg 12deg,
+                transparent 12deg 24deg
+            );
+            mask-image: radial-gradient(circle, black, transparent 70%);
+            -webkit-mask-image: radial-gradient(circle, black, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .machine-header {
+            text-align: center;
+            padding: 22px 16px 17px;
+            position: relative;
+        }
+
+        .machine-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: clamp(28px, 8.5vw, 40px);
+            letter-spacing: -1.2px;
+            line-height: 1.1;
+            color: #ffdc77;
+            text-shadow:
+                0 3px 0 #a95713,
+                0 5px 0 #502117,
+                0 8px 20px rgba(0,0,0,.25);
+        }
+
+        .machine-subtitle {
+            margin-top: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #e0caff;
+            text-transform: uppercase;
+        }
+
+        .machine-subtitle::before,
+        .machine-subtitle::after {
+            content: "";
+            width: 24px;
+            height: 1px;
+            background: rgba(255,255,255,.35);
+        }
+
+        .sparkle {
+            position: absolute;
+            color: #ffe29a;
+            font-size: 24px;
+            pointer-events: none;
+        }
+
+        .sparkle.left {
+            top: 20px;
+            left: 7%;
+        }
+
+        .sparkle.right {
+            top: 38px;
+            right: 7%;
+            font-size: 17px;
+        }
+
+        /* ROLETAS */
+
+        .reels-frame {
+            position: relative;
+            margin: 0 15px;
+            padding: 8px;
+            border-radius: 23px;
+            background: linear-gradient(
+                180deg,
+                #fff1ab 0%,
+                #e29c31 45%,
+                #a85a16 85%,
+                #ffcf64 100%
+            );
+            box-shadow:
+                0 6px 0 #65300e,
+                0 12px 20px rgba(0,0,0,.3),
+                inset 0 2px 0 #fff8c9;
+        }
+
+        .reels {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+            background: #2b163a;
+            border-radius: 17px;
+            padding: 5px;
+            overflow: hidden;
         }
 
         .reel {
-            background: #fff; 
-            width: 32%; 
-            height: 24vw; 
-            max-height: 110px;
-            min-height: 80px;
-            border-radius: 10px;
-            display: flex; 
-            justify-content: center; 
-            align-items: center;
-            font-size: clamp(35px, 10vw, 60px); 
-            color: #333; 
-            overflow: hidden;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
-            border: 2px solid #d4af37;
-            transition: transform 0.1s;
-        }
-        
-        @keyframes spinBlur {
-            0% { transform: translateY(0) scale(1); filter: blur(0px); }
-            25% { transform: translateY(-10px) scale(0.9); filter: blur(2px); }
-            50% { transform: translateY(10px) scale(0.9); filter: blur(2px); }
-            100% { transform: translateY(0) scale(1); filter: blur(0px); }
-        }
-
-        .spinning { 
-            animation: spinBlur 0.1s infinite linear;
-            opacity: 0.8;
-        }
-
-        /* --- BOTÃO DE GIRO --- */
-        #spinBtn {
-            background: linear-gradient(90deg, #ff930f, #fff95b);
-            color: #4a0e0e; border: none; 
-            padding: 18px 0; 
-            width: 100%;
-            font-size: 20px; 
-            font-weight: 900; border-radius: 12px;
-            font-family: 'Russo One', sans-serif;
-            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
-            box-shadow: 0 5px 0 #b86e00, 0 10px 20px rgba(255, 147, 15, 0.4);
-            transition: transform 0.1s, box-shadow 0.1s;
-            touch-action: manipulation;
-        }
-        #spinBtn:active { transform: translateY(4px); box-shadow: 0 0 0 #b86e00; }
-        #spinBtn:disabled { background: #555; color: #888; box-shadow: none; cursor: not-allowed; transform: translateY(4px); }
-
-        /* --- MODAL DE CADASTRO --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); z-index: 20000;
-            display: none; justify-content: center; align-items: center;
-            padding: 20px; backdrop-filter: blur(5px);
-        }
-        
-        .modal-box {
-            background: #1a0b2e;
-            border: 2px solid #00ffaa;
-            border-radius: 15px;
-            width: 100%; max-width: 400px;
-            padding: 25px;
-            text-align: center;
-            box-shadow: 0 0 30px rgba(0, 255, 170, 0.3);
             position: relative;
+            display: grid;
+            place-items: center;
+            aspect-ratio: .84;
+            overflow: hidden;
+            border-radius: 12px;
+            background: linear-gradient(
+                180deg,
+                #c3b4d4 0%,
+                #f4ebff 17%,
+                #ffffff 50%,
+                #f4ebff 83%,
+                #c3b4d4 100%
+            );
+            box-shadow:
+                inset 0 8px 12px rgba(54,25,78,.16),
+                inset 0 -8px 12px rgba(54,25,78,.16);
         }
 
-        .modal-title {
-            font-family: 'Russo One', sans-serif;
-            color: #00ffaa; font-size: 24px; margin-bottom: 20px;
-            text-transform: uppercase;
+        .symbol {
+            display: block;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+            font-size: clamp(40px, 15vw, 72px);
+            line-height: 1.2;
+            filter: drop-shadow(0 4px 3px rgba(40,15,60,.15));
+            user-select: none;
         }
 
-        .form-group { margin-bottom: 15px; text-align: left; }
-        .form-group label { display: block; color: #aaa; font-size: 12px; margin-bottom: 5px; font-weight: bold; }
-        .form-group input {
-            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444;
-            background: #0f0518; color: white; font-size: 16px; outline: none;
-        }
-        .form-group input:focus { border-color: #00ffaa; }
-
-        .btn-submit {
-            width: 100%; padding: 15px; border-radius: 8px; border: none;
-            background: #00ffaa; color: #000; font-weight: bold; font-size: 16px;
-            font-family: 'Russo One', sans-serif; cursor: pointer; margin-top: 10px;
-        }
-        .btn-close-modal {
-            position: absolute; top: 10px; right: 15px; background: none; border: none;
-            color: #fff; font-size: 24px; cursor: pointer;
+        .reel.spinning .symbol {
+            animation: rolling .12s linear infinite;
+            filter: blur(2px);
         }
 
-        /* --- PAINEL DE CONTROLE / CHEAT --- */
-        .admin-panel {
-            background: #1a1a2e;
-            padding: 15px;
+        .reel.stopped .symbol {
+            animation: reelStop .3s ease-out;
+        }
+
+        .reel.winner {
+            background: linear-gradient(180deg, #ffdc79, #fff8d8, #ffdc79);
+            box-shadow: inset 0 0 0 3px #ffb82e;
+        }
+
+        .reel.winner .symbol {
+            animation: winnerPop .4s ease;
+        }
+
+        @keyframes rolling {
+            from {
+                transform: translateY(-65%);
+            }
+            to {
+                transform: translateY(65%);
+            }
+        }
+
+        @keyframes reelStop {
+            0% {
+                transform: translateY(-35%);
+            }
+            65% {
+                transform: translateY(8%);
+            }
+            100% {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes winnerPop {
+            0% {
+                transform: scale(.8);
+            }
+            60% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .result-bar {
+            min-height: 61px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 13px 10px;
+            gap: 7px;
+            color: #e5d4ff;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .result-bar.success {
+            color: #ffde83;
+            font-weight: 700;
+        }
+
+        .result-bar svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* CONTROLES */
+
+        .controls {
+            margin: 0 10px 11px;
+            padding: 17px;
+            background: rgba(13,7,27,.71);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 23px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .controls-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .controls-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e5daf7;
+        }
+
+        .rules-btn {
+            color: var(--purple-light);
+            background: transparent;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 44px;
+            margin: -10px 0;
+        }
+
+        .rules-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .bet-selector {
+            display: grid;
+            grid-template-columns: 50px minmax(0,1fr) 50px;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .step-btn {
+            width: 50px;
+            height: 52px;
+            display: grid;
+            place-items: center;
             border-radius: 15px;
-            border: 2px dashed #444;
+            background: #34254e;
+            color: white;
+            border: 1px solid rgba(255,255,255,.12);
+        }
+
+        .step-btn svg {
+            width: 23px;
+            height: 23px;
+            stroke-width: 2.5;
+        }
+
+        .bet-field {
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,.12);
+            background: rgba(0,0,0,.25);
+            padding: 0 8px;
+        }
+
+        .bet-field:focus-within {
+            border-color: var(--purple);
+        }
+
+        .bet-currency {
+            color: var(--muted);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        #betInput {
+            appearance: textfield;
+            -moz-appearance: textfield;
+            background: transparent;
+            color: white;
+            border: none;
+            outline: none;
+            font-size: 24px;
+            font-weight: 800;
+            text-align: center;
             width: 100%;
-            max-width: 450px;
+            min-width: 0;
+            max-width: 110px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #betInput::-webkit-inner-spin-button,
+        #betInput::-webkit-outer-spin-button {
+            appearance: none;
+            margin: 0;
+        }
+
+        .quick-bets {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0,1fr));
+            gap: 7px;
+            margin: 10px 0 16px;
+        }
+
+        .quick-bet {
+            min-height: 44px;
+            background: rgba(255,255,255,.055);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 12px;
+            color: #d4c6ee;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .quick-bet.selected {
+            border-color: #a06bff;
+            color: #dfc5ff;
+            background: rgba(151,83,255,.2);
+        }
+
+        .spin-btn {
+            position: relative;
+            width: 100%;
+            min-height: 65px;
+            background: linear-gradient(180deg, #ffdf83, #ffbb39);
+            border-radius: 19px;
+            color: #482400;
+            box-shadow:
+                inset 0 3px 0 rgba(255,255,255,.45),
+                0 5px 0 #b36b13,
+                0 8px 20px rgba(255,174,43,.16);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Russo One', sans-serif;
+            font-size: 22px;
+            letter-spacing: .8px;
+            margin-bottom: 5px;
+        }
+
+        .spin-btn svg {
+            width: 28px;
+            height: 28px;
+            stroke-width: 2.4;
+        }
+
+        .spin-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow:
+                inset 0 3px 0 rgba(255,255,255,.3),
+                0 1px 0 #b36b13;
+        }
+
+        .spin-btn.loading svg {
+            animation: rotate .7s linear infinite;
+        }
+
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* INFORMAÇÕES */
+
+        .info-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin: 18px 0;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .info-strip svg {
+            width: 16px;
+            height: 16px;
+            color: var(--purple-light);
+        }
+
+        .panel {
+            margin-top: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,.035);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .panel summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px;
+            min-height: 58px;
+            list-style: none;
+            cursor: pointer;
+            color: #e3dbf3;
+            font-size: 14px;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .panel summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title svg {
+            color: var(--purple-light);
+            width: 19px;
+            height: 19px;
+        }
+
+        .chevron {
+            width: 18px;
+            height: 18px;
+            color: var(--muted);
+            transition: transform .25s ease;
+        }
+
+        .panel[open] .chevron {
+            transform: rotate(180deg);
+        }
+
+        .panel-content {
+            padding: 0 17px 17px;
+        }
+
+        .probability-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        #probDisplay {
+            color: var(--purple-light);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        #probInput {
+            width: 100%;
+            height: 44px;
+            cursor: pointer;
+            accent-color: var(--purple);
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .panel-description {
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--muted);
+            margin-top: 12px;
+        }
+
+        .reset-btn {
+            width: 100%;
+            min-height: 46px;
+            background: #2c2142;
+            color: #dfd1f8;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .reset-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* HISTÓRICO */
+
+        .history-empty {
+            text-align: center;
+            padding: 14px 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .history-symbols {
+            font-size: 21px;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .history-info {
+            text-align: right;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .history-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .history-value.positive {
+            color: var(--green);
+        }
+
+        .history-bet {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        /* MODAIS */
+
+        dialog {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: min(92%, 410px);
+            max-width: none;
+            max-height: 90vh;
+            max-height: 90dvh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border: 1px solid rgba(186,143,255,.25);
+            border-radius: 28px;
+            background: linear-gradient(160deg, #281b42, #151023);
+            padding: 24px;
+            color: white;
+            box-shadow: 0 30px 80px rgba(0,0,0,.65);
+        }
+
+        dialog[open] {
+            animation: modalEnter .25s ease-out;
+        }
+
+        dialog::backdrop {
+            background: rgba(5,3,13,.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        @keyframes modalEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        body:has(dialog[open]) {
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h2 {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .modal-description {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e7dcfa;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 53px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,.12);
+            background: rgba(0,0,0,.22);
+            padding: 0 15px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .form-group input::placeholder {
+            color: #9083a9;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #a374ff;
+            box-shadow: 0 0 0 3px rgba(148,86,255,.15);
+        }
+
+        .primary-btn {
+            width: 100%;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #a86aff, #7337e8);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(120,55,230,.2);
+        }
+
+        .privacy-note {
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
             text-align: center;
         }
-        .slider-container {
-            display: flex; align-items: center; gap: 10px; margin-top: 10px;
-            color: #00d2d3; font-weight: bold; font-size: 14px;
-        }
-        input[type=range] { flex-grow: 1; accent-color: #ff00de; cursor: pointer; height: 20px; }
 
-        /* --- OVERLAY DE VITÓRIA --- */
-        #winOverlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.92); z-index: 9999;
-            display: none;
-            flex-direction: column; justify-content: center; align-items: center;
-            backdrop-filter: blur(8px);
-            padding: 20px;
+        /* TABELA DE MULTIPLICADORES */
+
+        .paytable {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 20px;
         }
 
-        .sunburst {
-            position: absolute; width: 200vmax; height: 200vmax; 
-            background: repeating-conic-gradient(from 0deg, rgba(255, 215, 0, 0.1) 0deg 15deg, transparent 15deg 30deg);
-            animation: rotateSun 20s linear infinite;
-            z-index: -1;
+        .pay-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 15px;
+            border-radius: 15px;
+            background: rgba(255,255,255,.055);
+            border: 1px solid var(--border);
+        }
+
+        .pay-symbol {
+            font-size: 24px;
+            letter-spacing: 3px;
+        }
+
+        .pay-multiplier {
+            color: var(--gold);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        /* RESULTADO */
+
+        #winDialog {
+            text-align: center;
+            background:
+                radial-gradient(ellipse at top, #533277, transparent 65%),
+                #191128;
+            border-color: rgba(255,207,89,.5);
+            padding: 30px 22px 24px;
+        }
+
+        .win-symbol {
+            font-size: 74px;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 6px 15px rgba(255,195,61,.2));
         }
 
         .win-title {
             font-family: 'Russo One', sans-serif;
-            font-size: clamp(40px, 12vw, 80px);
-            text-transform: uppercase;
-            text-align: center;
-            line-height: 1.1;
-            margin-bottom: 10px;
-            transform: scale(0);
-            animation: elasticPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-        
-        .tier-ganho { color: #ffffff; -webkit-text-stroke: 2px #d35400; text-shadow: 0 0 30px rgba(211, 84, 0, 0.8); }
-        .tier-grande { color: #ffeb3b; -webkit-text-stroke: 2px #b86e00; text-shadow: 0 0 40px rgba(255, 204, 0, 0.9); }
-        .tier-super { color: #00e5ff; -webkit-text-stroke: 2px #006064; text-shadow: 0 0 50px rgba(0, 229, 255, 1); }
-        .tier-mega { color: #e040fb; -webkit-text-stroke: 2px #4a148c; text-shadow: 0 0 60px rgba(224, 64, 251, 1); }
-        .tier-super-mega { 
-            background: linear-gradient(to bottom, #ffd700, #ff8c00); -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px #fff; 
-            filter: drop-shadow(0 0 10px gold); 
+            color: #ffda74;
+            font-size: 26px;
+            line-height: 1.15;
         }
 
         .win-amount {
-            font-family: 'Russo One', sans-serif; 
-            font-size: clamp(50px, 15vw, 90px);
-            color: #fff;
-            text-shadow: 3px 3px 0 #000, 0 0 30px rgba(255, 255, 255, 0.5);
-            margin-top: 10px; transform: scale(0);
-            animation: elasticPop 0.8s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            font-size: clamp(28px, 9vw, 42px);
+            color: white;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin: 15px 0 5px;
+            overflow-wrap: anywhere;
         }
 
-        .continue-msg {
-            margin-top: 40px; color: #fff; font-size: 16px; 
-            opacity: 0; animation: blink 2s infinite 1s forwards;
-            font-weight: bold; letter-spacing: 2px; text-align: center;
+        .win-details {
+            color: #d0bce8;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 23px;
         }
 
-        #musicToggle {
-            background: #ff0055; color: white; border: none; padding: 8px 15px;
-            border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 11px;
-            box-shadow: 0 0 10px #ff0055; transition: 0.3s;
-        }
-        #musicToggle:hover { transform: scale(1.05); }
+        /* NOTIFICAÇÕES */
 
-        .coin {
-            position: fixed; width: 40px; height: 40px; background: gold;
-            border-radius: 50%; border: 3px solid #daa520;
-            display: flex; justify-content: center; align-items: center;
-            font-weight: bold; color: #b86e00; font-family: 'Russo One'; font-size: 20px;
-            z-index: 10000; animation: fallDown 2.5s linear forwards;
-            box-shadow: 0 0 10px gold; pointer-events: none;
+        .toast {
+            position: fixed;
+            bottom: max(24px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translate(-50%, 25px);
+            width: min(90%, 420px);
+            border: 1px solid rgba(255,255,255,.15);
+            background: #2c2043;
+            color: white;
+            padding: 16px 18px;
+            border-radius: 17px;
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: 500;
+            box-shadow: 0 10px 40px rgba(0,0,0,.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: .25s ease;
+            z-index: 100;
+            text-align: center;
+            pointer-events: none;
         }
 
-        @keyframes rotateSun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes elasticPop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes blink { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-        @keyframes fallDown { to { transform: translateY(110vh) rotate(720deg); } }
+        .toast.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, 0);
+        }
+
+        .toast.error {
+            background: #451d32;
+            border-color: rgba(255,100,135,.35);
+        }
+
+        .toast.success {
+            background: #103b33;
+            border-color: rgba(74,232,174,.35);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 0 0;
+            font-size: 11px;
+            color: #9589ad;
+            line-height: 1.8;
+        }
+
+        /* CELULARES PEQUENOS */
+
+        @media (max-width: 360px) {
+            .app {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .brand-name {
+                font-size: 16px;
+            }
+
+            .brand-description {
+                font-size: 9px;
+                letter-spacing: 1.5px;
+            }
+
+            .brand-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .wallet {
+                padding: 14px;
+            }
+
+            .register-btn {
+                padding: 0 11px;
+                font-size: 13px;
+            }
+
+            .controls {
+                padding: 13px;
+            }
+
+            .reels-frame {
+                margin: 0 11px;
+                padding: 6px;
+            }
+
+            .spin-btn {
+                min-height: 58px;
+                font-size: 20px;
+            }
+
+            .quick-bet {
+                font-size: 12px;
+            }
+
+            .machine-header {
+                padding-top: 18px;
+            }
+
+            .sparkle {
+                font-size: 17px;
+            }
+
+            dialog {
+                padding: 19px;
+            }
+        }
+
+        /* TELAS COM POUCA ALTURA */
+
+        @media (max-height: 740px) {
+            .header {
+                margin-bottom: 14px;
+            }
+
+            .wallet {
+                margin-bottom: 14px;
+                padding-top: 14px;
+                padding-bottom: 14px;
+            }
+
+            .machine-header {
+                padding-top: 16px;
+                padding-bottom: 14px;
+            }
+
+            .result-bar {
+                min-height: 51px;
+            }
+
+            .reel {
+                aspect-ratio: .95;
+            }
+
+            .controls {
+                padding-top: 14px;
+                padding-bottom: 14px;
+            }
+
+            .info-strip {
+                margin: 14px 0;
+            }
+        }
+
+        /* DESKTOP */
+
+        @media (min-width: 768px) {
+            .app {
+                padding-top: 40px;
+                padding-bottom: 40px;
+            }
+
+            .machine {
+                box-shadow:
+                    inset 0 2px 1px rgba(255,255,255,.18),
+                    0 30px 80px rgba(0,0,0,.35);
+            }
+
+            button:hover:not(:disabled) {
+                filter: brightness(1.09);
+            }
+        }
+
+        /* ACESSIBILIDADE */
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-    <button class="register-call-btn" onclick="openRegisterModal()">📝 CADASTRAR AGORA</button>
+    <!-- BIBLIOTECA DE ÍCONES SVG -->
 
-    <div id="registerModal" class="modal-overlay">
-        <div class="modal-box">
-            <button class="btn-close-modal" onclick="closeRegisterModal()">×</button>
-            <div class="modal-title">CRIE SUA CONTA</div>
-            <form onsubmit="submitRegistration(event)">
-                <div class="form-group">
-                    <label>NOME COMPLETO</label>
-                    <input type="text" placeholder="Nome fictício" required>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+
+        <symbol id="i-bolt" viewBox="0 0 24 24">
+            <path d="M13 2 3 14h8l-1 8 11-13h-8l1-7Z"/>
+        </symbol>
+
+        <symbol id="i-wallet" viewBox="0 0 24 24">
+            <path d="M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7"/>
+            <path d="M22 13h-5a2 2 0 0 0 0 4h5"/>
+        </symbol>
+
+        <symbol id="i-sound" viewBox="0 0 24 24">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            <path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>
+        </symbol>
+
+        <symbol id="i-muted" viewBox="0 0 24 24">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            <path d="m16 9 6 6m0-6-6 6"/>
+        </symbol>
+
+        <symbol id="i-info" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v5M12 8h.01"/>
+        </symbol>
+
+        <symbol id="i-user" viewBox="0 0 24 24">
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M19 8v6M16 11h6"/>
+        </symbol>
+
+        <symbol id="i-plus" viewBox="0 0 24 24">
+            <path d="M5 12h14M12 5v14"/>
+        </symbol>
+
+        <symbol id="i-minus" viewBox="0 0 24 24">
+            <path d="M5 12h14"/>
+        </symbol>
+
+        <symbol id="i-spin" viewBox="0 0 24 24">
+            <path d="M3 11a9 9 0 0 1 15-6l3 3M21 3v5h-5"/>
+            <path d="M21 13a9 9 0 0 1-15 6l-3-3M3 21v-5h5"/>
+        </symbol>
+
+        <symbol id="i-close" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18"/>
+        </symbol>
+
+        <symbol id="i-chevron" viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6"/>
+        </symbol>
+
+        <symbol id="i-settings" viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+            <circle cx="8" cy="6" r="2" fill="#241a38"/>
+            <circle cx="16" cy="12" r="2" fill="#241a38"/>
+            <circle cx="10" cy="18" r="2" fill="#241a38"/>
+        </symbol>
+
+        <symbol id="i-history" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5M12 7v5l3 2"/>
+        </symbol>
+
+        <symbol id="i-shield" viewBox="0 0 24 24">
+            <path d="M12 2 4 5v7c0 5 4 8 8 10 4-2 8-5 8-10V5l-8-3Z"/>
+            <path d="m8 12 3 3 5-6"/>
+        </symbol>
+
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="m5 12 4 4L19 6"/>
+        </symbol>
+
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+            <path d="M5 12h14m-6-6 6 6-6 6"/>
+        </symbol>
+
+    </svg>
+
+    <main class="app">
+
+        <!-- CABEÇALHO -->
+
+        <header class="header">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg aria-hidden="true">
+                        <use href="#i-bolt"/>
+                    </svg>
                 </div>
-                <div class="form-group">
-                    <label>E-MAIL</label>
-                    <input type="email" placeholder="exemplo@example.com" required>
+
+                <div>
+                    <div class="brand-name">
+                        FELIPE<span>GAMES</span>
+                    </div>
+
+                    <div class="brand-description">
+                        Arcade Simulator
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>CELULAR (WhatsApp)</label>
-                    <input type="tel" placeholder="(00) 00000-0000" required>
+            </div>
+
+            <div class="header-actions">
+
+                <button
+                    type="button"
+                    class="icon-btn"
+                    id="musicToggle"
+                    aria-label="Ativar som"
+                    aria-pressed="false"
+                >
+                    <svg aria-hidden="true">
+                        <use id="soundIcon" href="#i-muted"/>
+                    </svg>
+                </button>
+
+                <button
+                    type="button"
+                    class="icon-btn"
+                    id="helpBtn"
+                    aria-label="Como jogar"
+                >
+                    <svg aria-hidden="true">
+                        <use href="#i-info"/>
+                    </svg>
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- CARTEIRA -->
+
+        <section class="wallet" aria-label="Carteira fictícia">
+
+            <div class="wallet-content">
+
+                <div class="wallet-label">
+                    <svg aria-hidden="true">
+                        <use href="#i-wallet"/>
+                    </svg>
+                    Saldo fictício
                 </div>
-                <button type="submit" class="btn-submit">FINALIZAR CADASTRO</button>
-            </form>
-        </div>
-    </div>
 
-    <div id="winOverlay" onclick="closeOverlay()">
-        <div class="sunburst"></div>
-        <div id="winTitle" class="win-title">GRANDE GANHO</div>
-        <div id="winAmount" class="win-amount">150,00</div>
-        <div class="continue-msg">TOQUE PARA CONTINUAR</div>
-    </div>
+                <div class="balance" id="balanceDisplay">
+                    R$ 0,00
+                </div>
 
-    <div class="machine-container beat-pulse" id="machine">
-        <h1>⚡ FELIPE GAMES ⚡</h1>
-        
-        <div class="hud-container">
-            <div class="hud-row">
-                <span>Trilha Sonora</span>
-                <button id="musicToggle" onclick="toggleMusic()">SOM: OFF 🔇</button>
             </div>
-            <div class="hud-row">
-                <span>SALDO FICTÍCIO</span>
-                <span id="balanceDisplay" class="balance-text">R$ 0,00</span>
+
+            <button type="button" class="register-btn" id="registerBtn">
+                <svg aria-hidden="true">
+                    <use href="#i-user"/>
+                </svg>
+                Cadastrar
+            </button>
+
+            <div class="demo-badge" id="demoBadge" hidden>
+                <svg aria-hidden="true">
+                    <use href="#i-check"/>
+                </svg>
+                Modo demo
             </div>
-            <div class="hud-row" style="margin-top: 15px;">
-                <label>APOSTA:</label>
-                <input type="number" id="betInput" value="10" min="1">
+
+        </section>
+
+        <!-- MÁQUINA -->
+
+        <section class="machine" aria-label="Simulador de roletas">
+
+            <div class="machine-header">
+
+                <span class="sparkle left" aria-hidden="true">✦</span>
+                <span class="sparkle right" aria-hidden="true">✦</span>
+
+                <h1 class="machine-title">LUCKY SPIN</h1>
+
+                <div class="machine-subtitle">
+                    Simulador
+                </div>
+
             </div>
+
+            <div class="reels-frame">
+
+                <div class="reels" aria-hidden="true">
+
+                    <div class="reel" id="reel1">
+                        <span class="symbol">🐯</span>
+                    </div>
+
+                    <div class="reel" id="reel2">
+                        <span class="symbol">🐯</span>
+                    </div>
+
+                    <div class="reel" id="reel3">
+                        <span class="symbol">🐯</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="result-bar" id="resultBar" role="status">
+                <svg aria-hidden="true">
+                    <use href="#i-info"/>
+                </svg>
+                <span id="resultText">
+                    Combine três símbolos iguais.
+                </span>
+            </div>
+
+            <!-- CONTROLES DE APOSTA -->
+
+            <div class="controls">
+
+                <div class="controls-header">
+
+                    <label class="controls-label" for="betInput">
+                        Valor da aposta
+                    </label>
+
+                    <button type="button" class="rules-btn" id="rulesBtn">
+                        <svg aria-hidden="true">
+                            <use href="#i-info"/>
+                        </svg>
+                        Multiplicadores
+                    </button>
+
+                </div>
+
+                <div class="bet-selector">
+
+                    <button
+                        type="button"
+                        class="step-btn"
+                        id="minusBtn"
+                        aria-label="Diminuir aposta"
+                    >
+                        <svg aria-hidden="true">
+                            <use href="#i-minus"/>
+                        </svg>
+                    </button>
+
+                    <div class="bet-field">
+
+                        <span class="bet-currency">R$</span>
+
+                        <input
+                            type="number"
+                            id="betInput"
+                            value="10"
+                            min="1"
+                            step="1"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            aria-label="Valor fictício da aposta em reais"
+                        >
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="step-btn"
+                        id="plusBtn"
+                        aria-label="Aumentar aposta"
+                    >
+                        <svg aria-hidden="true">
+                            <use href="#i-plus"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <div class="quick-bets">
+
+                    <button type="button" class="quick-bet" data-bet="1">
+                        R$ 1
+                    </button>
+
+                    <button type="button" class="quick-bet" data-bet="5">
+                        R$ 5
+                    </button>
+
+                    <button type="button" class="quick-bet selected" data-bet="10">
+                        R$ 10
+                    </button>
+
+                    <button type="button" class="quick-bet" data-bet="20">
+                        R$ 20
+                    </button>
+
+                </div>
+
+                <button type="button" class="spin-btn" id="spinBtn">
+
+                    <svg aria-hidden="true">
+                        <use href="#i-spin"/>
+                    </svg>
+
+                    <span id="spinLabel">GIRAR</span>
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <div class="info-strip">
+            <svg aria-hidden="true">
+                <use href="#i-shield"/>
+            </svg>
+            Créditos fictícios. Sem depósitos ou saques.
         </div>
 
-        <div class="reels-container">
-            <div class="reel" id="reel1">🐯</div>
-            <div class="reel" id="reel2">🐯</div>
-            <div class="reel" id="reel3">🐯</div>
+        <!-- HISTÓRICO -->
+
+        <details class="panel">
+
+            <summary>
+
+                <span class="panel-title">
+                    <svg aria-hidden="true">
+                        <use href="#i-history"/>
+                    </svg>
+                    Histórico de rodadas
+                </span>
+
+                <svg class="chevron" aria-hidden="true">
+                    <use href="#i-chevron"/>
+                </svg>
+
+            </summary>
+
+            <div class="panel-content" id="historyList">
+                <div class="history-empty">
+                    Nenhuma rodada realizada.
+                </div>
+            </div>
+
+        </details>
+
+        <!-- PAINEL DO DESENVOLVEDOR -->
+
+        <details class="panel">
+
+            <summary>
+
+                <span class="panel-title">
+                    <svg aria-hidden="true">
+                        <use href="#i-settings"/>
+                    </svg>
+                    Painel do desenvolvedor
+                </span>
+
+                <svg class="chevron" aria-hidden="true">
+                    <use href="#i-chevron"/>
+                </svg>
+
+            </summary>
+
+            <div class="panel-content">
+
+                <div class="probability-row">
+
+                    <label for="probInput">
+                        Probabilidade de acerto
+                    </label>
+
+                    <strong id="probDisplay">40%</strong>
+
+                </div>
+
+                <input
+                    type="range"
+                    id="probInput"
+                    min="0"
+                    max="100"
+                    value="40"
+                    step="1"
+                >
+
+                <div class="range-labels">
+                    <span>0%</span>
+                    <span>100%</span>
+                </div>
+
+                <p class="panel-description">
+                    Ajuste a probabilidade de obter três símbolos iguais
+                    para testar o funcionamento da simulação.
+                </p>
+
+                <button type="button" class="reset-btn" id="resetBtn">
+                    <svg aria-hidden="true">
+                        <use href="#i-spin"/>
+                    </svg>
+                    Reiniciar simulação
+                </button>
+
+            </div>
+
+        </details>
+
+        <footer class="footer">
+            FELIPE GAMES © 2026<br>
+            Simulador desenvolvido para fins ilustrativos.
+        </footer>
+
+    </main>
+
+    <!-- MODAL DE CADASTRO -->
+
+    <dialog id="registerModal" aria-labelledby="registerTitle">
+
+        <div class="modal-header">
+
+            <h2 id="registerTitle">Criar perfil demo</h2>
+
+            <button
+                type="button"
+                class="icon-btn"
+                data-close="registerModal"
+                aria-label="Fechar cadastro"
+            >
+                <svg aria-hidden="true">
+                    <use href="#i-close"/>
+                </svg>
+            </button>
+
         </div>
 
-        <button id="spinBtn" onclick="spin()">GIRAR AGORA!</button>
-    </div>
+        <p class="modal-description">
+            Use dados fictícios para iniciar a simulação com
+            R$ 50,00 em créditos virtuais.
+        </p>
 
-    <div class="admin-panel">
-        <label style="color: #aaa; font-size: 11px; text-transform: uppercase;">🎛️ Painel do Desenvolvedor (Cheat)</label>
-        <div class="slider-container">
-            <span>AZAR</span>
-            <input type="range" id="probInput" min="0" max="100" value="40" oninput="updateProb(this.value)">
-            <span>SORTE</span>
+        <form id="registerForm" autocomplete="off">
+
+            <div class="form-group">
+
+                <label for="userName">Nome fictício</label>
+
+                <input
+                    type="text"
+                    id="userName"
+                    placeholder="Exemplo de jogador"
+                    minlength="2"
+                    maxlength="60"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="userEmail">E-mail fictício</label>
+
+                <input
+                    type="email"
+                    id="userEmail"
+                    placeholder="jogador@example.com"
+                    maxlength="100"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="userPhone">Celular fictício</label>
+
+                <input
+                    type="tel"
+                    id="userPhone"
+                    placeholder="(00) 00000-0000"
+                    inputmode="numeric"
+                    maxlength="15"
+                    required
+                >
+
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Iniciar simulação
+                <svg aria-hidden="true">
+                    <use href="#i-arrow"/>
+                </svg>
+            </button>
+
+        </form>
+
+        <p class="privacy-note">
+            Os dados não são enviados nem armazenados.
+            O cadastro é apenas uma demonstração local.
+        </p>
+
+    </dialog>
+
+    <!-- MODAL DE REGRAS -->
+
+    <dialog id="rulesModal" aria-labelledby="rulesTitle">
+
+        <div class="modal-header">
+
+            <h2 id="rulesTitle">Como jogar</h2>
+
+            <button
+                type="button"
+                class="icon-btn"
+                data-close="rulesModal"
+                aria-label="Fechar regras"
+            >
+                <svg aria-hidden="true">
+                    <use href="#i-close"/>
+                </svg>
+            </button>
+
         </div>
-        <div style="margin-top: 5px; color: white; font-size: 14px;">
-            Probabilidade: <span id="probDisplay" style="color: #ff00de; font-size: 16px;">40</span>%
+
+        <p class="modal-description">
+            Escolha um valor e toque em Girar. Três símbolos iguais
+            geram um retorno fictício calculado pelo multiplicador
+            correspondente.
+        </p>
+
+        <div class="paytable" id="paytable"></div>
+
+        <p class="modal-description" id="probabilityInfo"></p>
+
+        <button type="button" class="primary-btn" data-close="rulesModal">
+            Entendi
+        </button>
+
+    </dialog>
+
+    <!-- MODAL DE RESULTADO -->
+
+    <dialog id="winDialog" aria-labelledby="winTitle">
+
+        <div class="win-symbol" id="winSymbol">💎</div>
+
+        <h2 class="win-title" id="winTitle">
+            GRANDE GANHO
+        </h2>
+
+        <div class="win-amount" id="winAmount">
+            R$ 0,00
         </div>
-    </div>
+
+        <p class="win-details" id="winDetails"></p>
+
+        <button type="button" class="primary-btn" data-close="winDialog">
+            Continuar
+        </button>
+
+    </dialog>
+
+    <!-- MODAL DE REINÍCIO -->
+
+    <dialog id="resetModal" aria-labelledby="resetTitle">
+
+        <div class="modal-header">
+
+            <h2 id="resetTitle">Reiniciar simulação?</h2>
+
+            <button
+                type="button"
+                class="icon-btn"
+                data-close="resetModal"
+                aria-label="Cancelar"
+            >
+                <svg aria-hidden="true">
+                    <use href="#i-close"/>
+                </svg>
+            </button>
+
+        </div>
+
+        <p class="modal-description">
+            O saldo fictício e o histórico desta sessão serão
+            apagados. A probabilidade voltará para 40%.
+        </p>
+
+        <button type="button" class="primary-btn" id="confirmReset">
+            Reiniciar
+        </button>
+
+        <button type="button" class="reset-btn" data-close="resetModal">
+            Cancelar
+        </button>
+
+    </dialog>
+
+    <!-- NOTIFICAÇÕES -->
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
-        // --- FUNÇÕES DO CADASTRO ---
-        function openRegisterModal() {
-            document.getElementById('registerModal').style.display = 'flex';
-        }
+        "use strict";
 
-        function closeRegisterModal() {
-            document.getElementById('registerModal').style.display = 'none';
-        }
+        // CONFIGURAÇÕES
 
-        function submitRegistration(event) {
-            event.preventDefault(); // Não recarrega a página
-            if (registered) { closeRegisterModal(); return; }
-            registered = true;
-            event.target.reset();
-            
-            // Simulação de cadastro
-            alert("CADASTRO REALIZADO COM SUCESSO!\nAgora você pode testar o simulador. O saldo é fictício e não permite saques.");
-            closeRegisterModal();
-            
-            // ATENÇÃO: Adiciona R$ 50,00 ao saldo aqui
-            balance += 50; 
-            updateBalanceUI();
-            alert("BÔNUS DE BOAS-VINDAS: Você ganhou R$ 50,00 fictícios!");
-        }
-
-        // --- MOTOR DE ÁUDIO ---
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
-        function prepareAudio() {
-            if (!AudioContextClass) return false;
-            try {
-                if (!audioCtx) audioCtx = new AudioContextClass();
-                if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-                return true;
-            } catch (_) { return false; }
-        }
-        let isMusicPlaying = false;
-        let step = 0;
-        let timerID;
-
-        const melodySequence = [
-            783.99, 783.99, 1046.50, 1318.51, 
-            1046.50, 783.99, 659.25, 523.25, 
-            587.33, 587.33, 783.99, 987.77, 
-            783.99, 587.33, 523.25, 659.25
-        ];
-
-        function playNote(freq, type, vol, dur) {
-            if (!audioCtx || !isMusicPlaying) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-            osc.start(audioCtx.currentTime);
-            osc.stop(audioCtx.currentTime + dur);
-        }
-
-        function startMusicLoop() {
-            if(!isMusicPlaying) return;
-            const time = audioCtx.currentTime;
-            const note = melodySequence[step % 16];
-            
-            const currentVol = (step % 4 === 0) ? 0.08 : 0.05; 
-            playNote(note, 'triangle', currentVol, 0.1); 
-
-            if (step % 4 === 0) {
-                const oscBass = audioCtx.createOscillator();
-                const gainBass = audioCtx.createGain();
-                oscBass.connect(gainBass); gainBass.connect(audioCtx.destination);
-                const bassFreq = (step % 8 === 0) ? 130.81 : 98.00;
-                oscBass.type = 'square'; 
-                oscBass.frequency.setValueAtTime(bassFreq, time);
-                oscBass.frequency.exponentialRampToValueAtTime(bassFreq - 20, time + 0.2);
-                gainBass.gain.setValueAtTime(0.2, time);
-                gainBass.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
-                oscBass.start(time); oscBass.stop(time + 0.2);
-            }
-
-            if (step % 2 === 0) {
-                 const bufferSize = audioCtx.sampleRate * 0.05;
-                 const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                 const data = buffer.getChannelData(0);
-                 for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-                 const noise = audioCtx.createBufferSource();
-                 noise.buffer = buffer;
-                 const gainNoise = audioCtx.createGain();
-                 noise.connect(gainNoise); gainNoise.connect(audioCtx.destination);
-                 gainNoise.gain.value = (step % 4 === 2) ? 0.04 : 0.02;
-                 noise.start(time);
-            }
-
-            step++;
-            timerID = setTimeout(startMusicLoop, 110);
-        }
-
-        function toggleMusic() {
-            const btn = document.getElementById('musicToggle');
-            if (!prepareAudio()) return;
-            
-            isMusicPlaying = !isMusicPlaying;
-            if(isMusicPlaying) {
-                btn.innerText = "SOM: ON 🔊";
-                btn.classList.add('on');
-                step = 0;
-                startMusicLoop();
-            } else {
-                btn.innerText = "SOM: OFF 🔇";
-                btn.classList.remove('on');
-                clearTimeout(timerID);
-                stopSpinLoopSound();
-            }
-        }
-
-        let spinSoundTimer;
-        function startSpinLoopSound() {
-            if (!audioCtx || !isMusicPlaying) return;
-            if(spinSoundTimer) clearInterval(spinSoundTimer);
-            spinSoundTimer = setInterval(() => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-                osc.start(audioCtx.currentTime);
-                osc.stop(audioCtx.currentTime + 0.05);
-            }, 90);
-        }
-
-        function stopSpinLoopSound() {
-            clearInterval(spinSoundTimer);
-        }
-
-        const symbols = ['🍊', '🧧', '🧨', '💰', '💎', '🐯'];
-        
-        const payTable = {
-            '🍊': { mult: 2,   tier: 'GANHO',            class: 'tier-ganho' },
-            '🧧': { mult: 3,   tier: 'GANHO',            class: 'tier-ganho' },
-            '🧨': { mult: 5,   tier: 'GRANDE<br>GANHO',  class: 'tier-grande' },
-            '💰': { mult: 10,  tier: 'SUPER<br>GANHO',   class: 'tier-super' },
-            '💎': { mult: 20,  tier: 'MEGA<br>GANHO',    class: 'tier-mega'  },
-            '🐯': { mult: 50,  tier: 'SUPER MEGA<br>GANHO', class: 'tier-super-mega' }
+        const CONFIG = {
+            initialBalance: 0,
+            demoCredits: 50,
+            initialBet: 10,
+            winChance: 40,
+            historyLimit: 15,
+            spinDuration: 450
         };
 
-        // --- ATENÇÃO: Saldo inicial zerado ---
-        let balance = 0;
-        let registered = false;
-        let isSpinning = false;
-        let winChance = 40;
-        const reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
-        const overlay = document.getElementById('winOverlay');
-        const titleEl = document.getElementById('winTitle');
-        const amountEl = document.getElementById('winAmount');
+        const PAY_TABLE = [
+            { symbol: "🍊", mult: 2, tier: "GANHO" },
+            { symbol: "🧧", mult: 3, tier: "GANHO" },
+            { symbol: "🧨", mult: 5, tier: "GRANDE GANHO" },
+            { symbol: "💰", mult: 10, tier: "SUPER GANHO" },
+            { symbol: "💎", mult: 20, tier: "MEGA GANHO" },
+            { symbol: "🐯", mult: 50, tier: "SUPER MEGA GANHO" }
+        ];
 
-        let visualSpinInterval;
+        const SYMBOLS = PAY_TABLE.map(item => item.symbol);
 
-        function updateProb(val) {
-            winChance = Math.max(0, Math.min(100, Number(val) || 0));
-            document.getElementById('probDisplay').innerText = winChance;
+        const state = {
+            balance: CONFIG.initialBalance,
+            registered: false,
+            spinning: false,
+            winChance: CONFIG.winChance,
+            history: [],
+            music: false
+        };
+
+        const $ = id => document.getElementById(id);
+
+        const elements = {
+            balance: $("balanceDisplay"),
+            register: $("registerBtn"),
+            badge: $("demoBadge"),
+            bet: $("betInput"),
+            minus: $("minusBtn"),
+            plus: $("plusBtn"),
+            spin: $("spinBtn"),
+            spinLabel: $("spinLabel"),
+            music: $("musicToggle"),
+            soundIcon: $("soundIcon"),
+            resultBar: $("resultBar"),
+            resultText: $("resultText"),
+            probability: $("probInput"),
+            probabilityDisplay: $("probDisplay"),
+            history: $("historyList"),
+            toast: $("toast"),
+            registerModal: $("registerModal"),
+            rulesModal: $("rulesModal"),
+            winDialog: $("winDialog"),
+            resetModal: $("resetModal"),
+            reset: $("resetBtn")
+        };
+
+        const reels = [
+            $("reel1"),
+            $("reel2"),
+            $("reel3")
+        ];
+
+        const quickBets = [...document.querySelectorAll(".quick-bet")];
+
+        const currency = new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        const wait = milliseconds =>
+            new Promise(resolve => setTimeout(resolve, milliseconds));
+
+        const formatMoney = value => currency.format(value);
+
+        // NOTIFICAÇÕES
+
+        let toastTimer;
+
+        function showToast(message, type = "") {
+            clearTimeout(toastTimer);
+
+            elements.toast.textContent = message;
+            elements.toast.className = `toast visible ${type}`;
+
+            toastTimer = setTimeout(() => {
+                elements.toast.className = "toast";
+            }, 3200);
         }
 
-        function spin() {
-            if (isSpinning || overlay.style.display === 'flex') return;
-            if (isMusicPlaying) prepareAudio();
-            const betInput = document.getElementById('betInput');
-            const bet = Number(betInput.value);
-            
-            if(bet > balance) { alert("Saldo Insuficiente! Cadastre-se para ganhar bônus."); return; }
-            if(!Number.isSafeInteger(bet) || bet <= 0) { alert("Aposta inválida"); return; }
-            
-            isSpinning = true;
-            betInput.disabled = true;
-            betInput.blur();
+        function setResult(message, success = false) {
+            elements.resultText.textContent = message;
+            elements.resultBar.classList.toggle("success", success);
+        }
 
-            balance -= bet;
-            updateBalanceUI();
-            
-            document.getElementById('spinBtn').disabled = true;
-            startSpinLoopSound();
+        // MODAIS
 
-            reels.forEach(r => {
-                r.classList.add('spinning');
-                r.innerText = '❓'; 
+        function openModal(dialog) {
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        }
+
+        document.querySelectorAll("[data-close]").forEach(button => {
+            button.addEventListener("click", () => {
+                $(button.dataset.close).close();
+            });
+        });
+
+        document.querySelectorAll("dialog").forEach(dialog => {
+            dialog.addEventListener("click", event => {
+                if (event.target !== dialog) return;
+
+                const rect = dialog.getBoundingClientRect();
+
+                const outside =
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom;
+
+                if (outside) dialog.close();
+            });
+        });
+
+        // CARTEIRA
+
+        function updateBalance() {
+            elements.balance.textContent = formatMoney(state.balance);
+
+            elements.register.hidden = state.registered;
+            elements.badge.hidden = !state.registered;
+        }
+
+        // CONTROLES DE VALOR
+
+        function getBet() {
+            return Number(elements.bet.value);
+        }
+
+        function updateBetButtons() {
+            const value = getBet();
+
+            quickBets.forEach(button => {
+                const selected = Number(button.dataset.bet) === value;
+
+                button.classList.toggle("selected", selected);
+                button.setAttribute("aria-pressed", String(selected));
+                button.disabled = state.spinning;
             });
 
-            if(visualSpinInterval) clearInterval(visualSpinInterval);
-            visualSpinInterval = setInterval(() => {
-                reels.forEach(r => {
-                    if(r.classList.contains('spinning')) {
-                        const randomSym = symbols[Math.floor(Math.random() * symbols.length)];
-                        r.innerText = randomSym;
-                    }
-                });
-            }, 100);
+            elements.minus.disabled = state.spinning || value <= 1;
+            elements.plus.disabled = state.spinning;
 
-            playSound(100, 800, 0.5, 'sawtooth');
+            elements.bet.disabled = state.spinning;
+            elements.probability.disabled = state.spinning;
+            elements.reset.disabled = state.spinning;
+            elements.spin.disabled = state.spinning;
 
-            let result = [];
-            const isWin = Math.random() * 100 < winChance;
+            elements.spin.classList.toggle("loading", state.spinning);
+            elements.spin.setAttribute("aria-busy", String(state.spinning));
 
-            if(isWin) {
-                const s = symbols[Math.floor(Math.random() * symbols.length)];
-                result = [s, s, s];
+            if (state.spinning) {
+                elements.spinLabel.textContent = "GIRANDO...";
+            } else if (state.registered && state.balance === 0) {
+                elements.spinLabel.textContent = "REINICIAR";
             } else {
-                result = [
-                    symbols[Math.floor(Math.random() * symbols.length)],
-                    symbols[Math.floor(Math.random() * symbols.length)],
-                    symbols[Math.floor(Math.random() * symbols.length)]
-                ];
-                if(result[0] == result[1] && result[1] == result[2]) {
-                    result[2] = symbols[(symbols.indexOf(result[2]) + 1) % symbols.length];
-                }
+                elements.spinLabel.textContent = "GIRAR";
             }
+        }
 
-            let delay = 600;
-            reels.forEach((reel, i) => {
-                setTimeout(() => {
-                    reel.classList.remove('spinning');
-                    reel.innerText = result[i];
-                    playNote(100, 'square', 0.2, 0.1);
-                    
-                    if(i === 2) {
-                        clearInterval(visualSpinInterval);
-                        stopSpinLoopSound();
-                        setTimeout(() => checkResult(result, bet), 300);
-                    }
-                }, delay);
-                delay += 600;
+        function setBet(value) {
+            if (state.spinning) return;
+
+            const validValue = Number.isSafeInteger(value)
+                ? Math.max(1, value)
+                : 1;
+
+            elements.bet.value = validValue;
+
+            updateBetButtons();
+        }
+
+        elements.minus.addEventListener("click", () => {
+            setBet(getBet() - 1);
+        });
+
+        elements.plus.addEventListener("click", () => {
+            setBet(getBet() + 1);
+        });
+
+        elements.bet.addEventListener("input", updateBetButtons);
+
+        elements.bet.addEventListener("focus", () => {
+            elements.bet.select();
+        });
+
+        elements.bet.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                elements.bet.blur();
+            }
+        });
+
+        quickBets.forEach(button => {
+            button.addEventListener("click", () => {
+                setBet(Number(button.dataset.bet));
             });
-        }
+        });
 
-        function playSound(fStart, fEnd, dur, type) {
-            if (!audioCtx || !isMusicPlaying) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.type = type;
-            const now = audioCtx.currentTime;
-            osc.frequency.setValueAtTime(fStart, now);
-            osc.frequency.linearRampToValueAtTime(fEnd, now + dur);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.linearRampToValueAtTime(0, now + dur);
-            osc.start(now); osc.stop(now + dur);
-        }
+        // CADASTRO SIMULADO
 
-        function checkResult(result, bet) {
-            isSpinning = false;
-            document.getElementById('betInput').disabled = false;
-            document.getElementById('spinBtn').disabled = false;
-            
-            if(result[0] === result[1] && result[1] === result[2]) {
-                const sym = result[0];
-                const info = payTable[sym];
-                const winAmount = bet * info.mult;
-                
-                balance += winAmount;
-                updateBalanceUI();
-                
-                showWinScreen(info.tier, winAmount, info.class);
+        elements.register.addEventListener("click", () => {
+            if (!state.registered) {
+                openModal(elements.registerModal);
+            }
+        });
+
+        $("userPhone").addEventListener("input", event => {
+            const digits = event.target.value
+                .replace(/\D/g, "")
+                .slice(0, 11);
+
+            let formatted = digits;
+
+            if (digits.length > 2) {
+                formatted = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+            }
+
+            if (digits.length > 7) {
+                formatted =
+                    `(${digits.slice(0, 2)}) ` +
+                    `${digits.slice(2, 7)}-${digits.slice(7)}`;
+            }
+
+            event.target.value = formatted;
+            event.target.setCustomValidity("");
+        });
+
+        $("registerForm").addEventListener("submit", event => {
+            event.preventDefault();
+
+            if (state.registered) return;
+
+            const phone = $("userPhone");
+            const digits = phone.value.replace(/\D/g, "");
+
+            if (digits.length < 10) {
+                phone.setCustomValidity(
+                    "Informe um número fictício com DDD."
+                );
+
+                phone.reportValidity();
+                return;
+            }
+
+            state.registered = true;
+            state.balance += CONFIG.demoCredits;
+
+            event.target.reset();
+            elements.registerModal.close();
+
+            updateBalance();
+            updateBetButtons();
+
+            setResult("Simulação iniciada. Escolha o valor da rodada.");
+
+            showToast(
+                "Perfil demo criado com R$ 50,00 em créditos fictícios.",
+                "success"
+            );
+        });
+
+        // MOTOR DE ÁUDIO
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        let audioContext = null;
+        let musicTimer = null;
+        let melodyStep = 0;
+        let audioVersion = 0;
+
+        const melody = [
+            523.25, 659.25, 783.99, 1046.50,
+            783.99, 659.25, 587.33, 523.25,
+            587.33, 659.25, 783.99, 987.77,
+            783.99, 659.25, 587.33, 493.88
+        ];
+
+        async function prepareAudio() {
+            if (!AudioContextClass) return false;
+
+            try {
+                if (!audioContext) {
+                    audioContext = new AudioContextClass();
+                }
+
+                if (audioContext.state === "suspended") {
+                    await audioContext.resume();
+                }
+
+                return audioContext.state === "running";
+
+            } catch {
+                return false;
             }
         }
 
-        function showWinScreen(text, amount, cssClass) {
-            titleEl.innerHTML = text; 
-            titleEl.className = "win-title " + cssClass;
-            amountEl.innerHTML = "";
-            overlay.style.display = 'flex';
-            animateValue(amountEl, 0, amount, 1500);
-            playWinSound();
-            spawnCoins(50);
-        }
+        function playNote(
+            frequency,
+            duration = .12,
+            volume = .04,
+            type = "triangle",
+            delay = 0
+        ) {
+            if (!audioContext || !state.music || document.hidden) return;
 
-        function closeOverlay() {
-            overlay.style.display = 'none';
-        }
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
 
-        function animateValue(obj, start, end, duration) {
-            let startTimestamp = null;
-            const step = (timestamp) => {
-                if (!startTimestamp) startTimestamp = timestamp;
-                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                const currentVal = Math.floor(progress * (end - start) + start);
-                obj.innerHTML = "R$ " + currentVal.toLocaleString('pt-BR', {minimumFractionDigits: 2});
-                if (progress < 1) window.requestAnimationFrame(step);
+            const start = audioContext.currentTime + delay;
+
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, start);
+
+            gain.gain.setValueAtTime(.0001, start);
+            gain.gain.exponentialRampToValueAtTime(volume, start + .012);
+            gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.start(start);
+            oscillator.stop(start + duration + .01);
+
+            oscillator.onended = () => {
+                oscillator.disconnect();
+                gain.disconnect();
             };
-            window.requestAnimationFrame(step);
         }
+
+        function startMusic() {
+            clearInterval(musicTimer);
+
+            musicTimer = setInterval(() => {
+                if (!state.music || document.hidden) return;
+
+                const note = melody[melodyStep % melody.length];
+
+                playNote(note, .15, .022);
+
+                if (melodyStep % 4 === 0) {
+                    playNote(
+                        melodyStep % 8 === 0 ? 130.81 : 98,
+                        .28,
+                        .035,
+                        "sine"
+                    );
+                }
+
+                melodyStep++;
+            }, 180);
+        }
+
+        function updateMusicButton() {
+            elements.music.classList.toggle("active", state.music);
+
+            elements.music.setAttribute(
+                "aria-pressed",
+                String(state.music)
+            );
+
+            elements.music.setAttribute(
+                "aria-label",
+                state.music ? "Desativar som" : "Ativar som"
+            );
+
+            elements.soundIcon.setAttribute(
+                "href",
+                state.music ? "#i-sound" : "#i-muted"
+            );
+        }
+
+        elements.music.addEventListener("click", async () => {
+            const version = ++audioVersion;
+
+            if (state.music) {
+                state.music = false;
+                clearInterval(musicTimer);
+                updateMusicButton();
+
+                if (audioContext) {
+                    audioContext.suspend().catch(() => {});
+                }
+
+                return;
+            }
+
+            const available = await prepareAudio();
+
+            if (version !== audioVersion) return;
+
+            if (!available) {
+                showToast("O áudio está indisponível neste navegador.", "error");
+                return;
+            }
+
+            state.music = true;
+            melodyStep = 0;
+
+            updateMusicButton();
+            playNote(659.25, .2);
+            startMusic();
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (!audioContext || !state.music) return;
+
+            if (document.hidden) {
+                clearInterval(musicTimer);
+                audioContext.suspend().catch(() => {});
+            } else {
+                audioContext.resume()
+                    .then(() => {
+                        if (state.music) startMusic();
+                    })
+                    .catch(() => {});
+            }
+        });
 
         function playWinSound() {
-            if (!audioCtx || !isMusicPlaying) return;
-            const now = audioCtx.currentTime;
-            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00]; 
-            notes.forEach((freq, i) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.type = 'sawtooth';
-                osc.frequency.value = freq;
-                osc.start(now + i*0.08); 
-                osc.stop(now + i*0.08 + 0.4);
-                gain.gain.setValueAtTime(0.1, now + i*0.08);
-                gain.gain.linearRampToValueAtTime(0, now + i*0.08 + 0.4);
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+
+            notes.forEach((frequency, index) => {
+                playNote(frequency, .35, .065, "triangle", index * .1);
             });
         }
 
-        function spawnCoins(amount) {
-            for(let i=0; i<amount; i++) {
-                const coin = document.createElement('div');
-                coin.classList.add('coin');
-                coin.innerText = "R$";
-                coin.style.left = Math.random() * 90 + "vw"; 
-                coin.style.top = -50 + "px";
-                coin.style.animationDuration = (Math.random() * 2 + 1.5) + "s";
-                document.body.appendChild(coin);
-                setTimeout(() => coin.remove(), 4000);
+        // RESULTADOS
+
+        function randomSymbol() {
+            return SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+        }
+
+        function generateResult() {
+            const won = Math.random() * 100 < state.winChance;
+
+            if (won) {
+                const symbol = randomSymbol();
+                return [symbol, symbol, symbol];
+            }
+
+            const result = [
+                randomSymbol(),
+                randomSymbol(),
+                randomSymbol()
+            ];
+
+            if (
+                result[0] === result[1] &&
+                result[1] === result[2]
+            ) {
+                const index = SYMBOLS.indexOf(result[2]);
+                result[2] = SYMBOLS[(index + 1) % SYMBOLS.length];
+            }
+
+            return result;
+        }
+
+        // ANIMAÇÃO DAS ROLETAS
+
+        async function animateReels(result) {
+            const reduce = reducedMotion.matches;
+
+            const intervals = reels.map(reel => {
+                reel.classList.remove("winner", "stopped");
+
+                if (reduce) return null;
+
+                reel.classList.add("spinning");
+
+                const symbol = reel.querySelector(".symbol");
+
+                return setInterval(() => {
+                    symbol.textContent = randomSymbol();
+                }, 90);
+            });
+
+            const spinSound = state.music && !reduce
+                ? setInterval(() => {
+                    playNote(280, .055, .022);
+                }, 115)
+                : null;
+
+            try {
+                for (let index = 0; index < reels.length; index++) {
+                    await wait(reduce ? 70 : CONFIG.spinDuration);
+
+                    clearInterval(intervals[index]);
+
+                    const reel = reels[index];
+
+                    reel.classList.remove("spinning");
+
+                    reel.querySelector(".symbol").textContent =
+                        result[index];
+
+                    reel.classList.add("stopped");
+
+                    playNote(180 + index * 55, .13, .06);
+                }
+
+                await wait(reduce ? 0 : 220);
+
+            } finally {
+                intervals.forEach(interval => clearInterval(interval));
+                clearInterval(spinSound);
+
+                reels.forEach(reel => {
+                    reel.classList.remove("spinning");
+                });
             }
         }
 
-        function updateBalanceUI() {
-            document.getElementById('balanceDisplay').innerText = "R$ " + balance.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        // HISTÓRICO
+
+        function addHistory(result, bet, payout) {
+            state.history.unshift({
+                result: [...result],
+                bet,
+                payout,
+                net: payout - bet
+            });
+
+            state.history = state.history.slice(0, CONFIG.historyLimit);
+
+            renderHistory();
         }
+
+        function renderHistory() {
+            elements.history.replaceChildren();
+
+            if (!state.history.length) {
+                const empty = document.createElement("div");
+
+                empty.className = "history-empty";
+                empty.textContent = "Nenhuma rodada realizada.";
+
+                elements.history.appendChild(empty);
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            state.history.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "history-item";
+
+                const symbols = document.createElement("div");
+                symbols.className = "history-symbols";
+                symbols.textContent = item.result.join(" ");
+
+                const info = document.createElement("div");
+                info.className = "history-info";
+
+                const value = document.createElement("div");
+
+                value.className =
+                    "history-value" + (item.net > 0 ? " positive" : "");
+
+                value.textContent =
+                    (item.net > 0 ? "+ " : "− ") +
+                    formatMoney(Math.abs(item.net));
+
+                const bet = document.createElement("div");
+                bet.className = "history-bet";
+                bet.textContent = `Aposta de ${formatMoney(item.bet)}`;
+
+                info.append(value, bet);
+                row.append(symbols, info);
+                fragment.appendChild(row);
+            });
+
+            elements.history.appendChild(fragment);
+        }
+
+        // MODAL DE GANHO
+
+        function showWinScreen(info, payout, bet) {
+            $("winSymbol").textContent = info.symbol;
+            $("winTitle").textContent = info.tier;
+            $("winAmount").textContent = formatMoney(payout);
+
+            $("winDetails").textContent =
+                `Multiplicador de ${info.mult}×. ` +
+                `Resultado líquido de ${formatMoney(payout - bet)} ` +
+                `em créditos fictícios.`;
+
+            playWinSound();
+            openModal(elements.winDialog);
+        }
+
+        // RODADA PRINCIPAL
+
+        async function spin() {
+            if (state.spinning) return;
+
+            if (!state.registered) {
+                openModal(elements.registerModal);
+                return;
+            }
+
+            if (state.balance === 0) {
+                openModal(elements.resetModal);
+                return;
+            }
+
+            const bet = getBet();
+
+            if (!Number.isSafeInteger(bet) || bet < 1) {
+                showToast(
+                    "Informe um valor inteiro a partir de R$ 1,00.",
+                    "error"
+                );
+
+                elements.bet.focus();
+                return;
+            }
+
+            if (bet > state.balance) {
+                showToast(
+                    `Saldo insuficiente. Disponível ${formatMoney(state.balance)}.`,
+                    "error"
+                );
+
+                return;
+            }
+
+            if (!Number.isSafeInteger(state.balance - bet + bet * 50)) {
+                showToast("Valor acima do limite da simulação.", "error");
+                return;
+            }
+
+            elements.bet.blur();
+
+            state.spinning = true;
+
+            const balanceBefore = state.balance;
+
+            state.balance -= bet;
+
+            updateBalance();
+            updateBetButtons();
+
+            setResult("Roletas girando...");
+
+            const result = generateResult();
+
+            try {
+                await animateReels(result);
+
+                const won =
+                    result[0] === result[1] &&
+                    result[1] === result[2];
+
+                let payout = 0;
+
+                if (won) {
+                    const info = PAY_TABLE.find(
+                        item => item.symbol === result[0]
+                    );
+
+                    payout = bet * info.mult;
+
+                    state.balance += payout;
+
+                    reels.forEach(reel => {
+                        reel.classList.add("winner");
+                    });
+
+                    setResult(
+                        `Retorno fictício de ${formatMoney(payout)}.`,
+                        true
+                    );
+
+                    updateBalance();
+                    addHistory(result, bet, payout);
+                    showWinScreen(info, payout, bet);
+
+                } else {
+                    setResult(
+                        state.balance === 0
+                            ? "Saldo fictício esgotado."
+                            : `Rodada sem acerto. − ${formatMoney(bet)}`
+                    );
+
+                    addHistory(result, bet, 0);
+                }
+
+            } catch (error) {
+                console.error("Erro na simulação:", error);
+
+                state.balance = balanceBefore;
+
+                setResult("Rodada cancelada. Saldo restaurado.");
+
+                showToast(
+                    "Não foi possível finalizar a rodada.",
+                    "error"
+                );
+
+            } finally {
+                state.spinning = false;
+
+                updateBalance();
+                updateBetButtons();
+            }
+        }
+
+        elements.spin.addEventListener("click", spin);
+
+        // TABELA DE MULTIPLICADORES
+
+        function renderPaytable() {
+            const table = $("paytable");
+
+            table.replaceChildren();
+
+            PAY_TABLE.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "pay-row";
+
+                const symbols = document.createElement("span");
+                symbols.className = "pay-symbol";
+                symbols.textContent = item.symbol.repeat(3);
+
+                const multiplier = document.createElement("span");
+                multiplier.className = "pay-multiplier";
+                multiplier.textContent = `${item.mult}×`;
+
+                row.append(symbols, multiplier);
+                table.appendChild(row);
+            });
+        }
+
+        function openRules() {
+            $("probabilityInfo").textContent =
+                `Probabilidade atual de acerto de ${state.winChance}%. ` +
+                `Cada símbolo tem a mesma chance entre os resultados ` +
+                `vencedores. Essa configuração pode ser alterada ` +
+                `no painel do desenvolvedor.`;
+
+            openModal(elements.rulesModal);
+        }
+
+        $("helpBtn").addEventListener("click", openRules);
+        $("rulesBtn").addEventListener("click", openRules);
+
+        // PAINEL DO DESENVOLVEDOR
+
+        elements.probability.addEventListener("input", event => {
+            state.winChance = Math.max(
+                0,
+                Math.min(100, Number(event.target.value))
+            );
+
+            elements.probabilityDisplay.textContent =
+                `${state.winChance}%`;
+        });
+
+        // REINICIAR SIMULAÇÃO
+
+        elements.reset.addEventListener("click", () => {
+            if (!state.spinning) {
+                openModal(elements.resetModal);
+            }
+        });
+
+        $("confirmReset").addEventListener("click", () => {
+            if (state.spinning) return;
+
+            state.balance = CONFIG.initialBalance;
+            state.registered = false;
+            state.winChance = CONFIG.winChance;
+            state.history = [];
+
+            elements.probability.value = CONFIG.winChance;
+            elements.probabilityDisplay.textContent =
+                `${CONFIG.winChance}%`;
+
+            setBet(CONFIG.initialBet);
+
+            reels.forEach(reel => {
+                reel.classList.remove("spinning", "winner", "stopped");
+                reel.querySelector(".symbol").textContent = "🐯";
+            });
+
+            $("registerForm").reset();
+            $("userPhone").setCustomValidity("");
+
+            elements.resetModal.close();
+
+            updateBalance();
+            updateBetButtons();
+            renderHistory();
+
+            setResult("Combine três símbolos iguais.");
+
+            showToast("Simulação reiniciada.", "success");
+
+            window.scrollTo({
+                top: 0,
+                behavior: reducedMotion.matches ? "instant" : "smooth"
+            });
+        });
+
+        // INICIALIZAÇÃO
+
+        updateBalance();
+        updateBetButtons();
+        updateMusicButton();
+        renderPaytable();
+        renderHistory();
     </script>
+
 </body>
 </html>
