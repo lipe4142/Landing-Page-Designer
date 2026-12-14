@@ -2049,11 +2049,11 @@ dialog{background:linear-gradient(150deg,#69183a,#240821);border-color:#edb34e}
 <div class="modal-header"><h2>Lobby</h2><button class="icon-btn" data-close="lobby" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
 <p class="modal-description">Simulação local com créditos fictícios. Sem depósitos ou saques.</p>
 <section style="margin:12px 0;padding:12px;background:#23071899;border-radius:14px">
-<audio id="track" loop preload="none"></audio>
+<audio id="track" loop preload="none" src="Musica Tema do Fortune Rabbit.mp3"></audio>
 <input id="song" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg">
 <div class="opts"><button class="register-btn" id="pick">Escolher música</button><button class="register-btn" id="saveSong" hidden>Salvar HTML com música</button></div>
 <p id="songTitle" role="status" style="font-size:13px;margin:10px 0;overflow-wrap:anywhere">Melodia padrão</p>
-<button id="defaultSong" hidden style="color:#ffda90;background:none;font-size:14px">Usar melodia padrão</button>
+<button id="defaultSong" hidden style="color:#ffda90;background:none;font-size:14px">Voltar à música padrão</button>
 </section>
 <div class="opts"><button class="icon-btn" id="musicToggle" aria-label="Ativar som"><svg><use id="soundIcon" href="#i-muted"/></svg></button><button id="registerBtn" class="register-btn">Perfil demo</button><span id="demoBadge" hidden>Perfil ativado</span><button class="register-btn" id="replay">Abertura</button></div>
 <!-- HISTÓRICO -->
@@ -2968,12 +2968,13 @@ dialog{background:linear-gradient(150deg,#69183a,#240821);border-color:#edb34e}
 
         const track=$("track"), picker=$("song");
         const originalAudio=track.outerHTML;
+        const defaultTrack=track.getAttribute("src");
         const template="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
         let selectedFile=null;
         track.volume=.45;
         function displaySong(){
-            $("songTitle").textContent=(selectedFile?.name || (track.src?"Música incorporada":"Melodia padrão")) + (state.music?" • Tocando":" • Som desligado");
-            $("defaultSong").hidden=!track.src;
+            $("songTitle").textContent=(selectedFile?.name || (defaultTrack.startsWith("data:")?"Música incorporada":"Tema do Fortune Rabbit")) + (state.music?" • Tocando":" • Som desligado");
+            $("defaultSong").hidden=!selectedFile;
             $("saveSong").hidden=!selectedFile;
             updateMusicButton();
         }
@@ -3007,7 +3008,7 @@ dialog{background:linear-gradient(150deg,#69183a,#240821);border-color:#edb34e}
             if(track.src.startsWith("blob:"))URL.revokeObjectURL(track.src);
             selectedFile=file;
             if(file) track.src=URL.createObjectURL(file);
-            else track.removeAttribute("src");
+            else track.src=defaultTrack;
             track.load();
             listen();
         }
