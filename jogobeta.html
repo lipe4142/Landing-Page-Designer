@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style"
         content="black-translucent">
 
-    <title>Felipe Games | Lucky Spin</title>
+    <title>Happy New Year | Lucky Spin</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -1793,6 +1793,7 @@
                 filter: none;
             }
         }
+    .brand-name span {color: #ffda65} .brand-name {font-size:clamp(13px,4.3vw,19px)}
     </style>
 
 </head>
@@ -1901,7 +1902,7 @@
                 <div>
 
                     <div class="brand-name">
-                        FELIPE<span>GAMES</span>
+                        HAPPY <span>NEW YEAR</span>
                     </div>
 
                     <div class="brand-description">
@@ -1960,7 +1961,7 @@
                 </div>
 
                 <div class="balance" id="balanceDisplay">
-                    R$ 0,00
+                    R$ 100,00
                 </div>
 
             </div>
@@ -2036,7 +2037,7 @@
                 </svg>
 
                 <span id="resultText">
-                    Combine três símbolos iguais.
+                    Modo demo · 100% de acerto
                 </span>
 
             </div>
@@ -2209,32 +2210,11 @@
 
                 <div class="probability-row">
 
-                    <label for="probInput">
-                        Probabilidade de acerto
-                    </label>
-
-                    <strong id="probDisplay">40%</strong>
-
+                    <span>Probabilidade de acerto</span>
+                    <strong id="probDisplay">100%</strong>
                 </div>
-
-                <input
-                    type="range"
-                    id="probInput"
-                    min="0"
-                    max="100"
-                    value="40"
-                    step="1">
-
-                <div class="range-labels">
-
-                    <span>0%</span>
-                    <span>100%</span>
-
-                </div>
-
                 <p class="panel-description">
-                    Ajuste a probabilidade de obter três símbolos
-                    iguais para testar o funcionamento da simulação.
+                    Neste modo de demonstração, todas as rodadas formam três símbolos iguais.
                 </p>
 
                 <button type="button" class="reset-btn" id="resetBtn">
@@ -2252,7 +2232,7 @@
         </details>
 
         <footer class="footer">
-            FELIPE GAMES © 2026<br>
+            HAPPY NEW YEAR © 2027<br>
             Simulador desenvolvido para fins ilustrativos.
         </footer>
 
@@ -2281,8 +2261,8 @@
         </div>
 
         <p class="modal-description">
-            Use dados fictícios para iniciar a simulação
-            com R$ 50,00 em créditos virtuais.
+            Cadastro opcional. Use dados fictícios para adicionar R$ 50,00 ao saldo demo uma vez por sessão.
+
         </p>
 
         <form id="registerForm" autocomplete="off">
@@ -2336,7 +2316,7 @@
 
             <button type="submit" class="primary-btn">
 
-                Iniciar simulação
+                Criar perfil demo
 
                 <svg aria-hidden="true">
                     <use href="#i-arrow"/>
@@ -2448,8 +2428,8 @@
         </div>
 
         <p class="modal-description">
-            O saldo fictício e o histórico desta sessão
-            serão apagados. A probabilidade voltará para 40%.
+            O saldo voltará a R$ 100,00 fictícios. O histórico e o perfil demo serão apagados.
+
         </p>
 
         <button type="button" class="primary-btn" id="confirmReset">
@@ -2482,10 +2462,10 @@
         // ========================================
 
         const CONFIG = {
-            initialBalance: 0,
+            initialBalance: 100,
             demoCredits: 50,
             initialBet: 10,
-            winChance: 40,
+
             historyLimit: 15,
 
             // Intervalo entre as paradas das roletas
@@ -2540,7 +2520,7 @@
             balance: CONFIG.initialBalance,
             registered: false,
             spinning: false,
-            winChance: CONFIG.winChance,
+
             history: [],
             music: false
         };
@@ -2568,9 +2548,6 @@
 
             resultBar: $("resultBar"),
             resultText: $("resultText"),
-
-            probability: $("probInput"),
-            probabilityDisplay: $("probDisplay"),
 
             frame: $("reelsFrame"),
 
@@ -2738,7 +2715,7 @@
 
             elements.bet.disabled = state.spinning;
 
-            elements.probability.disabled = state.spinning;
+            elements.register.disabled = state.spinning;
 
             elements.reset.disabled = state.spinning;
 
@@ -2759,7 +2736,7 @@
                 elements.spinLabel.textContent = "GIRANDO...";
 
             } else if (
-                state.registered &&
+
                 state.balance === 0
             ) {
 
@@ -2901,11 +2878,11 @@
             updateBetButtons();
 
             setResult(
-                "Simulação iniciada. Escolha o valor da rodada."
+                "Perfil criado. Você pode continuar jogando."
             );
 
             showToast(
-                "Perfil demo criado com R$ 50,00 em créditos fictícios.",
+                "Perfil criado. R$ 50,00 fictícios adicionados.",
                 "success"
             );
 
@@ -3268,40 +3245,9 @@
         }
 
         function generateResult() {
-
-            const won =
-                Math.random() * 100 < state.winChance;
-
-            if (won) {
-
-                const symbol = randomSymbol();
-
-                return [
-                    symbol,
-                    symbol,
-                    symbol
-                ];
-            }
-
-            const result = [
-                randomSymbol(),
-                randomSymbol(),
-                randomSymbol()
-            ];
-
-            if (
-                result[0] === result[1] &&
-                result[1] === result[2]
-            ) {
-
-                const index = SYMBOLS.indexOf(result[2]);
-
-                result[2] =
-                    SYMBOLS[(index + 1) % SYMBOLS.length];
-
-            }
-
-            return result;
+            // Modo demonstrativo com acerto garantido.
+            const symbol = randomSymbol();
+            return [symbol, symbol, symbol];
         }
 
         // ========================================
@@ -3556,13 +3502,6 @@
 
             if (state.spinning) return;
 
-            if (!state.registered) {
-
-                openModal(elements.registerModal);
-
-                return;
-            }
-
             if (state.balance === 0) {
 
                 openModal(elements.resetModal);
@@ -3744,10 +3683,7 @@
         function openRules() {
 
             $("probabilityInfo").textContent =
-                `Probabilidade atual de acerto de ${state.winChance}%. ` +
-                `Cada símbolo tem a mesma chance entre os resultados ` +
-                `vencedores. Essa configuração pode ser alterada ` +
-                `no painel do desenvolvedor.`;
+                "Acerto fixo de 100%. Todos os símbolos têm a mesma chance de aparecer em uma combinação vencedora.";
 
             openModal(elements.rulesModal);
         }
@@ -3755,22 +3691,6 @@
         $("helpBtn").addEventListener("click", openRules);
 
         $("rulesBtn").addEventListener("click", openRules);
-
-        // ========================================
-        // PAINEL DO DESENVOLVEDOR
-        // ========================================
-
-        elements.probability.addEventListener("input", event => {
-
-            state.winChance = Math.max(
-                0,
-                Math.min(100, Number(event.target.value))
-            );
-
-            elements.probabilityDisplay.textContent =
-                `${state.winChance}%`;
-
-        });
 
         // ========================================
         // REINICIAR SIMULAÇÃO
@@ -3794,15 +3714,7 @@
 
             state.registered = false;
 
-            state.winChance = CONFIG.winChance;
-
             state.history = [];
-
-            elements.probability.value =
-                CONFIG.winChance;
-
-            elements.probabilityDisplay.textContent =
-                `${CONFIG.winChance}%`;
 
             setBet(CONFIG.initialBet);
 
@@ -3835,7 +3747,7 @@
 
             renderHistory();
 
-            setResult("Combine três símbolos iguais.");
+            setResult("Modo demo · 100% de acerto");
 
             showToast(
                 "Simulação reiniciada.",
